@@ -1,4 +1,5 @@
 {
+  "version": 2,
   "headers": [
     {
       "source": "/(.*)",
@@ -11,9 +12,19 @@
       ]
     }
   ],
+  "functions": {
+    "api/index.js": {
+      "maxDuration": 30
+    }
+  },
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api" },
     { "source": "/admin", "destination": "/admin/index.html" },
-    { "source": "/admin/", "destination": "/admin/index.html" }
+    { "source": "/admin/", "destination": "/admin/index.html" },
+    { "source": "/dashboard", "destination": "/dashboard.html" },
+    { "source": "/invest", "destination": "/invest.html" },
+    { "source": "/pay-transfer", "destination": "/pay_transfer.html" },
+    { "source": "/deposit-checks", "destination": "/deposit_checks.html" },
+    { "source": "/login", "destination": "/index.html" }
   ]
 }
