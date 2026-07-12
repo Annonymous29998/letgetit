@@ -350,7 +350,7 @@ function createBlankUser() {
         id: 'user-' + suffix,
         fullName: 'New Customer',
         username: 'user' + suffix,
-        password: 'Password123',
+        password: '',
         accounts: [
             { name: 'Current Account', balance: 0 },
             { name: 'Savings Account', balance: 0 }
@@ -418,7 +418,12 @@ function collectFormData() {
     });
 
     user.fullName = document.getElementById('fullName').value.trim();
-    user.username = document.getElementById('userProfileUsername').value.trim();
+    const newUsername = document.getElementById('userProfileUsername').value.trim();
+    if (newUsername) {
+        user.username = newUsername;
+    } else if (!user.username) {
+        delete user.username;
+    }
     const newUserPassword = document.getElementById('userProfilePassword').value.trim();
     if (newUserPassword) {
         user.password = newUserPassword;
@@ -440,10 +445,14 @@ function collectFormData() {
     user.invest.changePercent = parseFloat(document.getElementById('investChangePercent').value) || 0;
 
     appData.admin.username = document.getElementById('adminUsername').value.trim();
-    const newAdminPassword = document.getElementById('adminPassword').value.trim();
-    if (newAdminPassword) {
-        appData.admin.password = newAdminPassword;
-    } else if (!appData.admin.password) {
+    if (!appData.admin.managedByEnv) {
+        const newAdminPassword = document.getElementById('adminPassword').value.trim();
+        if (newAdminPassword) {
+            appData.admin.password = newAdminPassword;
+        } else if (!appData.admin.password) {
+            delete appData.admin.password;
+        }
+    } else {
         delete appData.admin.password;
     }
 }
@@ -463,8 +472,6 @@ function updateOverview() {
     document.getElementById('statTransactionCount').textContent = String(user.transactions.length);
     document.getElementById('statInvestValue').textContent = formatCurrency(user.invest.totalValue);
     document.getElementById('overviewName').textContent = user.fullName;
-    document.getElementById('overviewUsername').textContent = user.username;
-    document.getElementById('overviewPassword').textContent = user.hasPassword ? '••••••••' : 'Not set';
     updateSessionFields(user);
 }
 
@@ -507,7 +514,6 @@ function renderUsersList() {
                         '<strong>' + user.fullName + '</strong>' +
                         getSessionBadgeHtml(user) +
                     '</div>' +
-                    '<span>@' + user.username + '</span>' +
                     '<em>' + formatCurrency(total) + '</em>' +
                     '<small class="user-last-login">' +
                         (user.lastLoginAt ? 'Last login: ' + formatRelativeTime(user.lastLoginAt) : 'Never logged in') +
@@ -547,7 +553,7 @@ async function deleteUser(userId) {
         return;
     }
 
-    if (!confirm('Delete user "' + user.fullName + '" (@' + user.username + ')? This cannot be undone.')) {
+    if (!confirm('Delete user "' + user.fullName + '"? This cannot be undone.')) {
         return;
     }
 
@@ -680,9 +686,37 @@ function renderTransactions() {
     });
 }
 
+function updateAdminEnvUI() {
+    const managedByEnv = !!(appData && appData.admin && appData.admin.managedByEnv);
+    const note = document.getElementById('adminEnvNote');
+    const usernameField = document.getElementById('adminUsername');
+    const passwordField = document.getElementById('adminPassword');
+
+    if (note) {
+        note.hidden = !managedByEnv;
+    }
+    if (usernameField) {
+        usernameField.readOnly = managedByEnv;
+    }
+    if (passwordField) {
+        passwordField.readOnly = managedByEnv;
+        passwordField.placeholder = managedByEnv
+            ? 'Managed by environment variables'
+            : 'Leave blank to keep current password';
+    }
+}
+
 function populateForm() {
-    if (!appData || !Array.isArray(appData.users) || appData.users.length === 0) {
+    if (!appData || !Array.isArray(appData.users)) {
         throw new Error('Unable to load dashboard data.');
+    }
+
+    if (appData.users.length === 0) {
+        updateAdminEnvUI();
+        updateUserLimitUI();
+        updateLoginUrl();
+        renderUsersList();
+        return;
     }
 
     if (!selectedUserId || !appData.users.some(function (user) { return user.id === selectedUserId; })) {
@@ -692,7 +726,7 @@ function populateForm() {
     const user = ensureUserShape(getSelectedUser());
 
     setFieldValue('fullName', user.fullName);
-    setFieldValue('userProfileUsername', user.username);
+    setFieldValue('userProfileUsername', '');
     setFieldValue('userProfilePassword', '');
     syncQuickBalancesFromUser(user);
     setFieldValue('transferErrorTitle', user.transferError.title);
@@ -706,6 +740,7 @@ function populateForm() {
     setFieldValue('adminUsername', appData.admin.username);
     setFieldValue('adminPassword', '');
 
+    updateAdminEnvUI();
     renderUserSwitcher();
     renderUsersList();
     renderAccounts();

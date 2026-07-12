@@ -136,10 +136,9 @@
                 <div class="card">
                     <h3>Selected User</h3>
                     <p><strong>Name:</strong> <span id="overviewName">-</span></p>
-                    <p><strong>Username:</strong> <span id="overviewUsername">-</span></p>
-                    <p><strong>Login password:</strong> <span id="overviewPassword">-</span></p>
                     <p><strong>Status:</strong> <span id="overviewStatus" class="session-badge offline">Offline</span></p>
                     <p><strong>Last login:</strong> <span id="overviewLastLogin">Never</span></p>
+                    <p class="muted-note">Login credentials are hidden. Edit them in the <strong>Users</strong> section.</p>
                     <p class="muted-note">Users show as <strong>Online</strong> while signed in and active. Status updates every 10 seconds.</p>
                 </div>
             </section>
@@ -162,11 +161,11 @@
                     <div class="form-grid">
                         <div class="field">
                             <label>Full Name</label>
-                            <input type="text" id="fullName" placeholder="e.g. Melissa Santiago">
+                            <input type="text" id="fullName" placeholder="Customer full name">
                         </div>
                         <div class="field">
                             <label>Username (for sign in)</label>
-                            <input type="text" id="userProfileUsername" placeholder="e.g. Santiago1994">
+                            <input type="text" id="userProfileUsername" placeholder="Leave blank to keep current username">
                         </div>
                         <div class="field">
                             <label>Password (for sign in)</label>
@@ -297,15 +296,16 @@
             <section class="content-section" data-section="security">
                 <div class="card">
                     <h3>Admin Credentials</h3>
+                    <p class="muted-note" id="adminEnvNote" hidden>Admin login is managed by environment variables and cannot be changed here.</p>
                     <div class="form-grid">
                         <div class="field">
                             <label>Admin Username</label>
-                            <input type="text" id="adminUsername">
+                            <input type="text" id="adminUsername" readonly>
                         </div>
                         <div class="field">
                             <label>Admin Password</label>
                             <div class="password-field">
-                                <input type="password" id="adminPassword" placeholder="Leave blank to keep current password">
+                                <input type="password" id="adminPassword" placeholder="Leave blank to keep current password" readonly>
                                 <button type="button" class="password-toggle" data-target="adminPassword" aria-label="Show password">
                                     <i class="fas fa-eye"></i>
                                 </button>

@@ -16,7 +16,6 @@
     function normalizeConfig(data) {
         return {
             fullName: data.fullName,
-            username: data.username,
             accounts: data.accounts || [],
             transferError: data.transferError,
             restriction: data.restriction,

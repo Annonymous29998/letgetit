@@ -5,6 +5,11 @@ const { getSupabase, isSupabaseConfigured } = require('./supabase');
 const { ONLINE_THRESHOLD_MS } = require('./constants');
 const { notifyConfigChange } = require('./realtime');
 const { hashSettingsPasswords, verifyPassword } = require('./passwords');
+const {
+    isAdminEnvConfigured,
+    getAdminForResponse,
+    validateAdminEnvLogin
+} = require('./adminEnv');
 
 const dataDir = path.join(__dirname, 'data');
 const dataPath = path.join(dataDir, 'app.json');
@@ -20,7 +25,6 @@ function useSupabase() {
 function buildPublicConfig(user) {
     return {
         fullName: user.fullName,
-        username: user.username,
         accounts: user.accounts,
         transferError: user.transferError,
         restriction: user.restriction,
@@ -30,7 +34,7 @@ function buildPublicConfig(user) {
 }
 
 function normalizeData(data) {
-    if (data && Array.isArray(data.users) && data.users.length > 0) {
+    if (data && Array.isArray(data.users)) {
         return {
             admin: data.admin || defaultData.admin,
             users: data.users
@@ -39,17 +43,7 @@ function normalizeData(data) {
 
     return {
         admin: data?.admin || defaultData.admin,
-        users: [{
-            id: 'user-1',
-            fullName: data?.profile?.fullName || 'Customer',
-            username: data?.profile?.username || 'customer',
-            password: data?.profile?.password || 'password',
-            accounts: data?.accounts || defaultData.users[0].accounts,
-            transferError: data?.transferError || defaultData.users[0].transferError,
-            restriction: data?.restriction || defaultData.users[0].restriction,
-            invest: data?.invest || defaultData.users[0].invest,
-            transactions: data?.transactions || []
-        }]
+        users: [defaultData.createLegacyMigrationUser(data)]
     };
 }
 
@@ -282,6 +276,11 @@ async function validateUserLogin(username, password) {
 }
 
 async function validateAdminLogin(username, password) {
+    const envResult = validateAdminEnvLogin(username, password);
+    if (envResult !== null) {
+        return envResult;
+    }
+
     const data = await getData();
     if (data.admin.username !== username) {
         return false;
@@ -303,5 +302,7 @@ module.exports = {
     isUserOnline,
     seedDatabase,
     buildPublicConfig,
-    useSupabase
+    useSupabase,
+    isAdminEnvConfigured,
+    getAdminForResponse
 };

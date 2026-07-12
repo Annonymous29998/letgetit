@@ -5,14 +5,26 @@ const path = require('path');
 const apiRoutes = require('./routes/api');
 const { assertProductionSecrets } = require('./middleware/security');
 
-assertProductionSecrets();
-
 const rootDir = path.join(__dirname, '..');
 const app = express();
+let productionSecretsChecked = false;
 
 app.disable('x-powered-by');
 
 app.use(function (req, res, next) {
+    if (!productionSecretsChecked) {
+        try {
+            assertProductionSecrets();
+            productionSecretsChecked = true;
+        } catch (error) {
+            console.error(error);
+            return res.status(503).json({
+                success: false,
+                error: 'Service configuration is incomplete. Check server environment variables.'
+            });
+        }
+    }
+
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('X-Frame-Options', 'DENY');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');

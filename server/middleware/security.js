@@ -26,6 +26,10 @@ function assertProductionSecrets() {
     })) {
         throw new Error('SUPABASE_SERVICE_ROLE_KEY must be set in production.');
     }
+
+    if (!process.env.ADMIN_USERNAME || !process.env.ADMIN_PASSWORD) {
+        throw new Error('ADMIN_USERNAME and ADMIN_PASSWORD must be set in production.');
+    }
 }
 
 function getClientIp(req) {
@@ -101,16 +105,16 @@ function sendSafeError(res, status, publicMessage, internalError) {
 
 function stripUserForAdmin(user) {
     return Object.assign({}, user, {
+        username: undefined,
         password: undefined,
+        hasUsername: !!user.username,
         hasPassword: !!user.password
     });
 }
 
 function stripAdminForResponse(admin) {
-    return {
-        username: admin.username,
-        hasPassword: !!admin.password
-    };
+    const { getAdminForResponse } = require('../adminEnv');
+    return getAdminForResponse(admin);
 }
 
 function mergeUserPasswords(incomingUsers, currentUsers) {
@@ -128,11 +132,23 @@ function mergeUserPasswords(incomingUsers, currentUsers) {
             nextUser.password = existing?.password ?? incomingUser.password;
         }
 
+        if (!incomingUser.username) {
+            nextUser.username = existing?.username ?? incomingUser.username;
+        }
+
         return nextUser;
     });
 }
 
 function mergeAdminPassword(incomingAdmin, currentAdmin) {
+    const { isAdminEnvConfigured, getAdminUsername } = require('../adminEnv');
+    if (isAdminEnvConfigured()) {
+        return {
+            username: getAdminUsername(),
+            password: ''
+        };
+    }
+
     return {
         username: incomingAdmin?.username ?? currentAdmin.username,
         password: incomingAdmin?.password || currentAdmin.password

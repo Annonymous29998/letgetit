@@ -16,19 +16,9 @@ npm start
 
 Without Supabase env vars, data falls back to `server/data/app.json` for local development.
 
-## Default logins
+## Logins
 
-### Customer app
-| Field | Value |
-|--------|--------|
-| Username | `Santiago1994` |
-| Password | `Santiamelissa2020$` |
-
-### Admin console
-| Field | Value |
-|--------|--------|
-| Username | `boaadmin` |
-| Password | `Admin@2026` |
+Customer and admin credentials are configured through the admin dashboard and environment variables. They are not shown in the app UI or stored in the frontend code.
 
 ## Admin features
 
