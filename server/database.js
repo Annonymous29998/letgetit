@@ -15,7 +15,11 @@ const dataDir = path.join(__dirname, 'data');
 const dataPath = path.join(dataDir, 'app.json');
 
 if (!fs.existsSync(dataDir)) {
-    fs.mkdirSync(dataDir, { recursive: true });
+    try {
+        fs.mkdirSync(dataDir, { recursive: true });
+    } catch (error) {
+        // Vercel serverless may restrict local writes; Supabase is used in production.
+    }
 }
 
 function useSupabase() {
