@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Bank of America - Pay & Transfer</title>
+    <link rel="icon" href="/logo.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="mobile-container dashboard-mode">
+        <!-- Top Navigation -->
+        <header class="top-nav">
+            <div class="nav-left">
+                <div class="nav-item" style="margin-left: 0;">
+                    <i class="fas fa-bars nav-icon"></i>
+                    <span class="nav-text">Menu</span>
+                </div>
+            </div>
+            <div class="nav-right">
+                <div class="nav-item">
+                    <i class="far fa-envelope nav-icon"></i>
+                    <span class="nav-text">Inbox</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-shopping-cart nav-icon"></i>
+                    <span class="nav-text">Products</span>
+                </div>
+                <div class="nav-item" id="logout-btn">
+                    <i class="fas fa-sign-out-alt nav-icon"></i>
+                    <span class="nav-text">Log Out</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <div class="tab" onclick="window.location.href='dashboard.html'">Accounts</div>
+            <div class="tab active">Pay & Transfer</div>
+        </div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <h1 class="page-title">Pay & Transfer</h1>
+            
+            <!-- Pay Options Grid -->
+            <div class="pay-options-grid">
+                <div class="pay-option-card" id="zelleOption">
+                    <div class="pay-icon-container zelle-bg">
+                        <svg viewBox="0 0 100 40" style="width: 50px; height: auto; fill: white;">
+                            <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" font-size="28" fill="white" letter-spacing="-1">Zelle</text>
+                            <line x1="50" y1="5" x2="50" y2="35" stroke="white" stroke-width="2" transform="rotate(15 50 20)" style="opacity: 0.3;" />
+                        </svg>
+                    </div>
+                    <span class="pay-option-text">Send money with Zelle®</span>
+                </div>
+                <div class="pay-option-card" id="transferOption">
+                    <div class="pay-icon-container blue-bg">
+                        <i class="fas fa-exchange-alt"></i>
+                    </div>
+                    <span class="pay-option-text">Transfer between accounts</span>
+                </div>
+                <div class="pay-option-card" id="billPayOption">
+                    <div class="pay-icon-container red-bg">
+                        <i class="fas fa-file-invoice-dollar"></i>
+                    </div>
+                    <span class="pay-option-text">Bill Pay</span>
+                </div>
+                <div class="pay-option-card" id="wireOption">
+                    <div class="pay-icon-container gray-bg">
+                        <i class="fas fa-globe"></i>
+                    </div>
+                    <span class="pay-option-text">Wire Money</span>
+                </div>
+            </div>
+
+            <!-- Recent Transactions Section -->
+            <div class="recent-transactions-section">
+                <h3>Recent Transactions</h3>
+                <div class="transaction-list" id="transaction-list-container">
+                    <!-- Transactions will be populated by JavaScript -->
+                </div>
+            </div>
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <div class="nav-item" id="accounts-tab">
+                <div class="icon-circle">
+                    <i class="fas fa-dollar-sign"></i>
+                </div>
+                <span>Accounts</span>
+            </div>
+            <div class="nav-item active">
+                <div class="icon-circle">
+                    <i class="fas fa-exchange-alt"></i>
+                </div>
+                <span>Pay & Transfer</span>
+            </div>
+            <div class="nav-item" id="deposit-checks-tab">
+                <div class="icon-circle">
+                    <i class="fas fa-camera"></i>
+                </div>
+                <span>Deposit Checks</span>
+            </div>
+            <div class="nav-item" id="invest-tab">
+                <div class="icon-circle">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <span>Invest</span>
+            </div>
+        </nav>
+    </div>
+
+    <!-- TRANSFER ERROR MODAL -->
+    <div id="transferErrorModal" class="modal-overlay">
+        <div class="transfer-error-modal">
+            <div class="transfer-error-title" id="transferErrorTitle">Error</div>
+            <div class="transfer-error-message" id="transferErrorMessage">We're sorry, we weren't able to complete your request. Please try again.</div>
+            <button id="retryTransferBtn" class="transfer-error-btn">Retry</button>
+        </div>
+    </div>
+
+    <script src="client-secure.js"></script>
+    <script src="config.js"></script>
+    <script src="auth.js"></script>
+    <script>
+        BoAAuth.requireAuth();
+        BoAConfig.initPage(function () {
+            BoAConfig.renderTransferError();
+            BoAConfig.renderTransactions();
+        });
+
+        // ========================
+        // LOGOUT & NAVIGATION
+        // ========================
+        document.getElementById('logout-btn').addEventListener('click', function() {
+            BoAAuth.logout();
+            window.location.href = 'index.html';
+        });
+        
+        document.getElementById('accounts-tab').addEventListener('click', function() {
+            window.location.href = 'dashboard.html';
+        });
+
+        document.getElementById('deposit-checks-tab').addEventListener('click', function() {
+            window.location.href = 'deposit_checks.html';
+        });
+
+        document.getElementById('invest-tab').addEventListener('click', function() {
+            window.location.href = 'invest.html';
+        });
+
+        // TRANSFER ERROR MODAL
+        // ========================
+        const transferErrorModal = document.getElementById('transferErrorModal');
+        const retryTransferBtn = document.getElementById('retryTransferBtn');
+        
+        // Get all pay option cards
+        const zelleOption = document.getElementById('zelleOption');
+        const transferOption = document.getElementById('transferOption');
+        const billPayOption = document.getElementById('billPayOption');
+        const wireOption = document.getElementById('wireOption');
+        
+        function showTransferErrorModal() {
+            transferErrorModal.style.display = 'flex';
+        }
+
+        function closeTransferErrorModal() {
+            transferErrorModal.style.display = 'none';
+        }
+
+        [zelleOption, transferOption, billPayOption, wireOption].forEach(function(option) {
+            if (option) {
+                option.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    showTransferErrorModal();
+                });
+            }
+        });
+
+        if (retryTransferBtn) {
+            retryTransferBtn.addEventListener('click', function() {
+                closeTransferErrorModal();
+            });
+        }
+
+        transferErrorModal.addEventListener('click', function(e) {
+            if (e.target === transferErrorModal) {
+                closeTransferErrorModal();
+            }
+        });
+
+        // Initialize on page load
+        window.onload = function() {
+            if (transferErrorModal) {
+                transferErrorModal.style.display = 'none';
+            }
+        };
+    </script>
+</body>
+</html>

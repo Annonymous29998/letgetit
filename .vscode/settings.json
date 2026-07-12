@@ -1,0 +1,11 @@
+{
+    "liveServer.settings.port": 5501,
+    "mssql.intelliSense.enable": false,
+    "sqltools.format": {
+        "language": "PostgreSQL"
+    },
+    "files.associations": {
+        "supabase/*.sql": "sql"
+    },
+    "problems.showCurrentInStatus": true
+}
