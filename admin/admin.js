@@ -946,6 +946,11 @@ function initAdminApp() {
     });
 
     bindClick('resetBtn', async function () {
+        if (appData && Array.isArray(appData.users) && appData.users.length > 0) {
+            showToast('Reset is blocked while customers exist. Delete users individually first.', true);
+            return;
+        }
+
         if (!confirm('Reset all data to default values?')) {
             return;
         }

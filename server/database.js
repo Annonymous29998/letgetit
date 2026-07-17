@@ -85,24 +85,20 @@ function findUserById(data, userId) {
 }
 
 async function readSupabaseData() {
-    const supabase = getSupabase();
-    const { data, error } = await supabase
-        .from('app_settings')
-        .select('settings')
-        .eq('id', 1)
-        .maybeSingle();
-
-    if (error) {
-        throw new Error('Supabase read failed: ' + error.message);
-    }
-
-    if (!data || !data.settings) {
+    const raw = await readSupabaseDataRaw();
+    if (!raw) {
         return null;
     }
 
-    const normalized = normalizeData(data.settings);
-    const needsMigration = JSON.stringify(data.settings) !== JSON.stringify(normalized);
-    if (needsMigration) {
+    const historyMigration = applySharedTransactionHistory(
+        Array.isArray(raw.users) ? raw.users : []
+    );
+    const normalized = {
+        admin: raw.admin || defaultData.admin,
+        users: historyMigration.users
+    };
+
+    if (historyMigration.changed) {
         await writeSupabaseData(normalized);
         await bumpConfigSync();
         notifyConfigChange();
@@ -193,9 +189,14 @@ async function saveData(settings) {
 }
 
 async function seedDatabase() {
-    const seeded = JSON.parse(JSON.stringify(defaultData));
-
     if (useSupabase()) {
+        const existing = await readSupabaseDataRaw();
+        if (existing && Array.isArray(existing.users)) {
+            // Never overwrite live Supabase users on startup.
+            return normalizeData(existing);
+        }
+
+        const seeded = JSON.parse(JSON.stringify(defaultData));
         await writeSupabaseData(seeded);
         try {
             await bumpConfigSync();
@@ -205,8 +206,32 @@ async function seedDatabase() {
         return seeded;
     }
 
+    if (fs.existsSync(dataPath)) {
+        return readJsonData();
+    }
+
+    const seeded = JSON.parse(JSON.stringify(defaultData));
     writeJsonData(seeded);
     return seeded;
+}
+
+async function readSupabaseDataRaw() {
+    const supabase = getSupabase();
+    const { data, error } = await supabase
+        .from('app_settings')
+        .select('settings')
+        .eq('id', 1)
+        .maybeSingle();
+
+    if (error) {
+        throw new Error('Supabase read failed: ' + error.message);
+    }
+
+    if (!data || !data.settings) {
+        return null;
+    }
+
+    return data.settings;
 }
 
 function isUserOnline(user) {

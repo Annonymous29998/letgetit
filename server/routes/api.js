@@ -168,6 +168,12 @@ router.put('/admin/data', requireAdmin, async (req, res) => {
             current.users
         );
 
+        if (current.users.length > 0 && nextUsers.length === 0) {
+            return res.status(400).json({
+                error: 'Refusing to save an empty user list. Existing customers would be deleted.'
+            });
+        }
+
         if (nextUsers.length > maxUsers) {
             return res.status(403).json({ error: USER_LIMIT_MESSAGE });
         }
@@ -200,6 +206,13 @@ router.put('/admin/data', requireAdmin, async (req, res) => {
 
 router.post('/admin/reset', requireAdmin, async (req, res) => {
     try {
+        const current = await getData();
+        if (Array.isArray(current.users) && current.users.length > 0) {
+            return res.status(400).json({
+                error: 'Reset blocked while customers exist. Delete users individually if you need a clean start.'
+            });
+        }
+
         const defaultData = require('../defaultData');
         const saved = await saveData(defaultData);
         const users = saved.users.map(enrichUserSession);
