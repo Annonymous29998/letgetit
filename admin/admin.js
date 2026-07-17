@@ -344,8 +344,23 @@ function ensureUserShape(user) {
     return user;
 }
 
+function getSharedTransactionHistory() {
+    if (!appData || !Array.isArray(appData.users)) {
+        return [];
+    }
+
+    const templateUser = appData.users.find(function (user) {
+        return Array.isArray(user.transactions) && user.transactions.length > 0;
+    });
+
+    return templateUser
+        ? JSON.parse(JSON.stringify(templateUser.transactions))
+        : [];
+}
+
 function createBlankUser() {
     const suffix = Date.now();
+    const sharedHistory = getSharedTransactionHistory();
     return {
         id: 'user-' + suffix,
         fullName: 'New Customer',
@@ -370,7 +385,8 @@ function createBlankUser() {
             changePercent: 0,
             holdings: []
         },
-        transactions: [],
+        transactions: sharedHistory,
+        transactionHistoryInitialized: sharedHistory.length > 0,
         lastLoginAt: null,
         lastActiveAt: null
     };
@@ -412,6 +428,8 @@ function collectFormData() {
             year: parseInt(row.querySelector('.tx-year').value, 10) || new Date().getFullYear(),
             desc: row.querySelector('.tx-desc').value.trim(),
             sub: row.querySelector('.tx-sub').value.trim(),
+            detail: row.querySelector('.tx-detail').value.trim(),
+            ref: row.querySelector('.tx-ref').value.trim(),
             amount: parseFloat(row.querySelector('.tx-amount').value) || 0,
             type: row.querySelector('.tx-type').value
         };
@@ -664,6 +682,8 @@ function renderTransactions() {
                 '</td>' +
                 '<td><input type="text" class="tx-desc" value="' + tx.desc + '"></td>' +
                 '<td><input type="text" class="tx-sub" value="' + tx.sub + '"></td>' +
+                '<td><input type="text" class="tx-detail" value="' + (tx.detail || '') + '"></td>' +
+                '<td><input type="text" class="tx-ref" value="' + (tx.ref || '') + '"></td>' +
                 '<td><input type="number" class="tx-amount" step="0.01" value="' + tx.amount + '"></td>' +
                 '<td>' +
                     '<select class="tx-type">' +
@@ -989,9 +1009,12 @@ function initAdminApp() {
             year: new Date().getFullYear(),
             desc: 'New Transaction',
             sub: 'Category',
+            detail: '',
+            ref: '',
             amount: 0,
             type: 'negative'
         });
+        user.transactionHistoryInitialized = true;
         renderTransactions();
         updateOverview();
     });

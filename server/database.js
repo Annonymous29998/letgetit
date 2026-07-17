@@ -5,6 +5,7 @@ const { getSupabase, isSupabaseConfigured } = require('./supabase');
 const { ONLINE_THRESHOLD_MS } = require('./constants');
 const { notifyConfigChange } = require('./realtime');
 const { hashSettingsPasswords, verifyPassword } = require('./passwords');
+const { applySharedTransactionHistory } = require('./transactionHistory');
 const {
     isAdminEnvConfigured,
     getAdminForResponse,
@@ -39,9 +40,10 @@ function buildPublicConfig(user) {
 
 function normalizeData(data) {
     if (data && Array.isArray(data.users)) {
+        const historyMigration = applySharedTransactionHistory(data.users);
         return {
             admin: data.admin || defaultData.admin,
-            users: data.users
+            users: historyMigration.users
         };
     }
 
@@ -60,7 +62,7 @@ function readJsonData() {
     try {
         const raw = JSON.parse(fs.readFileSync(dataPath, 'utf8'));
         const normalized = normalizeData(raw);
-        const needsMigration = !raw.users;
+        const needsMigration = JSON.stringify(raw) !== JSON.stringify(normalized);
         if (needsMigration) {
             writeJsonData(normalized);
         }
@@ -98,7 +100,15 @@ async function readSupabaseData() {
         return null;
     }
 
-    return normalizeData(data.settings);
+    const normalized = normalizeData(data.settings);
+    const needsMigration = JSON.stringify(data.settings) !== JSON.stringify(normalized);
+    if (needsMigration) {
+        await writeSupabaseData(normalized);
+        await bumpConfigSync();
+        notifyConfigChange();
+    }
+
+    return normalized;
 }
 
 async function writeSupabaseData(settings) {
