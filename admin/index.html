@@ -17,9 +17,11 @@
         })();
     </script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <link rel="stylesheet" href="/admin/admin.css?v=13">
+    <link rel="stylesheet" href="/admin/admin.css?v=14">
 </head>
 <body>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
     <div id="loginView" class="login-view">
         <div class="login-panel">
             <div class="brand-block">
@@ -64,7 +66,7 @@
                 <button class="nav-item" data-section="users" data-label="Users"><i class="fas fa-users"></i><span class="nav-label">Users</span></button>
                 <button class="nav-item" data-section="accounts" data-label="Accounts"><i class="fas fa-wallet"></i><span class="nav-label">Accounts</span></button>
                 <button class="nav-item" data-section="transactions" data-label="Transactions"><i class="fas fa-list"></i><span class="nav-label">Transactions</span></button>
-                <button class="nav-item" data-section="messages" data-label="Messages"><i class="fas fa-comment-dots"></i><span class="nav-label">Messages</span></button>
+                <button class="nav-item" data-section="messages" data-label="Restriction"><i class="fas fa-ban"></i><span class="nav-label">Restriction</span></button>
                 <button class="nav-item" data-section="invest" data-label="Investments"><i class="fas fa-chart-line"></i><span class="nav-label">Investments</span></button>
                 <button class="nav-item" data-section="security" data-label="Admin Security"><i class="fas fa-shield-alt"></i><span class="nav-label">Admin Security</span></button>
             </nav>
@@ -98,8 +100,6 @@
                     <button id="saveBtn" class="btn btn-primary"><i class="fas fa-save"></i> Save All Changes</button>
                 </div>
             </header>
-
-            <div id="toast" class="toast" hidden></div>
 
             <section class="content-section active" data-section="overview">
                 <div class="stats-grid">
@@ -165,16 +165,17 @@
                         </div>
                         <div class="field">
                             <label>Username (for sign in)</label>
-                            <input type="text" id="userProfileUsername" placeholder="Leave blank to keep current username">
+                            <input type="text" id="userProfileUsername" autocomplete="off" placeholder="Customer username">
                         </div>
                         <div class="field">
                             <label>Password (for sign in)</label>
                             <div class="password-field">
-                                <input type="password" id="userProfilePassword" placeholder="Leave blank to keep current password">
-                                <button type="button" class="password-toggle" data-target="userProfilePassword" aria-label="Show password">
-                                    <i class="fas fa-eye"></i>
+                                <input type="text" id="userProfilePassword" autocomplete="off" placeholder="Customer password">
+                                <button type="button" class="password-toggle" data-target="userProfilePassword" aria-label="Hide password">
+                                    <i class="fas fa-eye-slash"></i>
                                 </button>
                             </div>
+                            <p class="muted-note">Visible to admin only. Customers use this to log in on the banking app.</p>
                         </div>
                     </div>
 
@@ -189,23 +190,26 @@
                             <label>Savings Account ($)</label>
                             <input type="number" id="savingsAccountBalance" step="0.01" min="0" placeholder="0.00">
                         </div>
+                        <div class="field">
+                            <label>Checking Account ($)</label>
+                            <input type="number" id="checkingAccountBalance" step="0.01" min="0" placeholder="0.00">
+                        </div>
                     </div>
 
                     <hr class="section-divider">
-                    <h4>Transfer Error Message</h4>
-                    <p class="muted-note">Shown when this user tries to transfer on Pay &amp; Transfer.</p>
+                    <h4>Account Restriction</h4>
+                    <p class="muted-note">
+                        Full popup text (title, greeting, fee line, buttons) is edited on the
+                        <button type="button" id="openRestrictionEditorBtn" class="link-btn">Restriction</button> tab for this user.
+                    </p>
                     <div class="form-grid">
                         <div class="field">
-                            <label>Popup Title</label>
-                            <input type="text" id="transferErrorTitle" placeholder="Error">
-                        </div>
-                        <div class="field">
-                            <label>Button Text</label>
-                            <input type="text" id="transferErrorButton" placeholder="Retry">
+                            <label>Settlement Fee ($)</label>
+                            <input type="number" id="usersSettlementFeeHint" step="0.01" readonly>
                         </div>
                         <div class="field full">
-                            <label>Error Message</label>
-                            <textarea id="transferErrorMessage" rows="3" placeholder="Message the user will see..."></textarea>
+                            <label>Body Message (preview)</label>
+                            <textarea id="usersRestrictionMessageHint" rows="2" readonly></textarea>
                         </div>
                     </div>
 
@@ -253,16 +257,51 @@
 
             <section class="content-section" data-section="messages">
                 <div class="card">
-                    <h3>Invest Restriction Message</h3>
-                    <p class="muted-note">Shown on the Invest page for the selected user.</p>
-                    <div class="form-grid">
-                        <div class="field">
-                            <label>Settlement Fee ($)</label>
-                            <input type="number" id="settlementFee" step="0.01">
+                    <h3>Account Restricted Modal</h3>
+                    <p class="muted-note">Edit every line of the popup shown on Pay &amp; Transfer and Invest for the selected customer. Use <code>{name}</code> and <code>{fee}</code> placeholders where needed.</p>
+
+                    <div class="restriction-editor">
+                        <div class="form-grid">
+                            <div class="field">
+                                <label>Modal Title</label>
+                                <input type="text" id="restrictionTitle" placeholder="Account Restricted">
+                            </div>
+                            <div class="field">
+                                <label>Settlement Fee ($)</label>
+                                <input type="number" id="settlementFee" step="0.01" placeholder="25000">
+                            </div>
+                            <div class="field full">
+                                <label>Greeting (use {name} for customer name)</label>
+                                <input type="text" id="restrictionGreeting" placeholder="Dear {name},">
+                            </div>
+                            <div class="field full">
+                                <label>Body Message</label>
+                                <textarea id="restrictionMessage" rows="3" placeholder="Your account is temporarily restricted due to unresolved security issues."></textarea>
+                            </div>
+                            <div class="field full">
+                                <label>Fee Sentence (use {fee} for the amount)</label>
+                                <textarea id="restrictionFeeText" rows="2" placeholder="A settlement fee of {fee} is required to restore full access and remove the restriction, so normal account operations will be restored."></textarea>
+                            </div>
+                            <div class="field">
+                                <label>Primary Button</label>
+                                <input type="text" id="restrictionButton" placeholder="I Understand">
+                            </div>
+                            <div class="field">
+                                <label>Support Link</label>
+                                <input type="text" id="restrictionSupport" placeholder="Contact Support">
+                            </div>
                         </div>
-                        <div class="field full">
-                            <label>Restriction Message</label>
-                            <textarea id="restrictionMessage" rows="3"></textarea>
+
+                        <div class="restriction-preview" aria-live="polite">
+                            <div class="restriction-preview-label">Live preview</div>
+                            <div class="restriction-preview-card">
+                                <div class="restriction-preview-brand">BANK OF AMERICA</div>
+                                <div class="restriction-preview-icon"><i class="fas fa-exclamation-triangle"></i></div>
+                                <div class="restriction-preview-title" id="restrictionPreviewTitle">Account Restricted</div>
+                                <div class="restriction-preview-body" id="restrictionPreviewBody"></div>
+                                <button type="button" class="restriction-preview-btn" id="restrictionPreviewButton" disabled>I Understand</button>
+                                <div class="restriction-preview-link" id="restrictionPreviewSupport">Contact Support</div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -320,6 +359,6 @@
     </div>
 
     <script src="/client-secure.js"></script>
-    <script src="/admin/admin.js?v=12"></script>
+    <script src="/admin/admin.js?v=14"></script>
 </body>
 </html>

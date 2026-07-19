@@ -2,11 +2,13 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
     <title>Bank of America - Pay & Transfer</title>
     <link rel="icon" href="/logo.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"></noscript>
 </head>
 <body>
     <div class="mobile-container dashboard-mode">
@@ -111,14 +113,42 @@
                 <span>Invest</span>
             </div>
         </nav>
-    </div>
 
-    <!-- TRANSFER ERROR MODAL -->
-    <div id="transferErrorModal" class="modal-overlay">
-        <div class="transfer-error-modal">
-            <div class="transfer-error-title" id="transferErrorTitle">Error</div>
-            <div class="transfer-error-message" id="transferErrorMessage">We're sorry, we weren't able to complete your request. Please try again.</div>
-            <button id="retryTransferBtn" class="transfer-error-btn">Retry</button>
+        <div id="payFlowOverlay" class="pay-flow-overlay" style="display: none;" aria-hidden="true">
+            <header class="pay-flow-header">
+                <button type="button" class="pay-flow-back" id="payFlowBack" aria-label="Back">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <h2 class="pay-flow-title" id="payFlowTitle">Wire</h2>
+                <button type="button" class="pay-flow-cancel" id="payFlowCancel">Cancel</button>
+            </header>
+            <main class="pay-flow-body" id="payFlowBody"></main>
+            <footer class="pay-flow-footer">
+                <button type="button" class="pay-flow-primary-btn" id="payFlowPrimaryBtn">NEXT</button>
+            </footer>
+        </div>
+
+        <!-- ACCOUNT RESTRICTED MODAL -->
+        <div id="restrictionModal" class="modal-overlay modal-overlay-contained">
+            <div class="security-modal-content">
+                <div class="security-modal-header">
+                    <img src="logo.svg" alt="Bank of America Logo" class="security-logo-icon">
+                    <span class="security-logo-text">BANK OF AMERICA</span>
+                </div>
+                <div class="security-body">
+                    <div class="security-icon-lock" style="color: #E31837;">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="security-title" id="payRestrictionTitle">Account Restricted</div>
+                    <div class="security-text" style="text-align: left;" id="restrictionMessage">
+                        Dear Megan Woods,<br><br>
+                        Your account is temporarily restricted due to unresolved security issues.<br><br>
+                        A settlement fee of <strong style="color: #E31837;">$25,000.00</strong> is required to restore full access and remove the restriction, so normal account operations will be restored.
+                    </div>
+                    <button type="button" id="closeRestrictionBtn" class="security-btn">I Understand</button>
+                    <div class="security-footer-link" id="contactSupportLink">Contact Support</div>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -127,14 +157,7 @@
     <script src="auth.js"></script>
     <script>
         BoAAuth.requireAuth();
-        BoAConfig.initPage(function () {
-            BoAConfig.renderTransferError();
-            BoAConfig.renderTransactions();
-        });
 
-        // ========================
-        // LOGOUT & NAVIGATION
-        // ========================
         document.getElementById('logout-btn').addEventListener('click', function() {
             BoAAuth.logout();
             window.location.href = 'index.html';
@@ -152,52 +175,698 @@
             window.location.href = 'invest.html';
         });
 
-        // TRANSFER ERROR MODAL
         // ========================
-        const transferErrorModal = document.getElementById('transferErrorModal');
-        const retryTransferBtn = document.getElementById('retryTransferBtn');
-        
-        // Get all pay option cards
-        const zelleOption = document.getElementById('zelleOption');
-        const transferOption = document.getElementById('transferOption');
-        const billPayOption = document.getElementById('billPayOption');
-        const wireOption = document.getElementById('wireOption');
-        
-        function showTransferErrorModal() {
-            transferErrorModal.style.display = 'flex';
-        }
+        // PAY FLOW WIZARD
+        // ========================
+        const payFlowOverlay = document.getElementById('payFlowOverlay');
+        const payFlowBody = document.getElementById('payFlowBody');
+        const payFlowTitle = document.getElementById('payFlowTitle');
+        const payFlowBack = document.getElementById('payFlowBack');
+        const payFlowCancel = document.getElementById('payFlowCancel');
+        const payFlowPrimaryBtn = document.getElementById('payFlowPrimaryBtn');
+        const restrictionModal = document.getElementById('restrictionModal');
+        const closeRestrictionBtn = document.getElementById('closeRestrictionBtn');
+        const contactSupportLink = document.getElementById('contactSupportLink');
 
-        function closeTransferErrorModal() {
-            transferErrorModal.style.display = 'none';
-        }
+        let accounts = [];
+        let accountsReady = false;
 
-        [zelleOption, transferOption, billPayOption, wireOption].forEach(function(option) {
-            if (option) {
-                option.addEventListener('click', function(e) {
-                    e.preventDefault();
-                    showTransferErrorModal();
-                });
+        function refreshAccountsFromConfig() {
+            let source = {};
+            try {
+                source = BoAConfig.get() || {};
+                accountsReady = true;
+            } catch (error) {
+                source = {};
             }
-        });
-
-        if (retryTransferBtn) {
-            retryTransferBtn.addEventListener('click', function() {
-                closeTransferErrorModal();
+            accounts = (source.accounts || []).map(function (account) {
+                return {
+                    name: account.name,
+                    balance: BoAConfig.formatCurrency(account.balance)
+                };
             });
+            if (!accounts.length) {
+                accounts = [
+                    { name: 'Current Account', balance: accountsReady ? BoAConfig.formatCurrency(0) : 'Loading...' },
+                    { name: 'Savings Account', balance: accountsReady ? BoAConfig.formatCurrency(0) : 'Loading...' }
+                ];
+            }
         }
 
-        transferErrorModal.addEventListener('click', function(e) {
-            if (e.target === transferErrorModal) {
-                closeTransferErrorModal();
+        function refreshPayPageFromConfig() {
+            BoAConfig.renderTransactions();
+            refreshAccountsFromConfig();
+            if (payFlowOverlay && payFlowOverlay.classList.contains('is-open')) {
+                renderPayFlow();
             }
+        }
+
+        BoAConfig.initPage(function () {
+            refreshPayPageFromConfig();
         });
 
-        // Initialize on page load
-        window.onload = function() {
-            if (transferErrorModal) {
-                transferErrorModal.style.display = 'none';
+        // Prefetch balances as early as possible so the wizard never opens empty
+        BoAConfig.load().then(function () {
+            refreshAccountsFromConfig();
+        }).catch(function () {
+            // initPage will retry
+        });
+
+        const flowState = {
+            type: '',
+            step: 0,
+            fromAccount: '',
+            toAccount: '',
+            recipientName: '',
+            recipientAddress: '',
+            routingNumber: '',
+            accountNumber: '',
+            accountType: 'Checking',
+            ownership: 'Personal',
+            amount: '',
+            zelleContact: '',
+            payeeName: ''
+        };
+
+        function escapeHtml(value) {
+            return String(value == null ? '' : value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function accountListHtml(selectedName, field, options) {
+            options = options || {};
+            const list = options.exclude
+                ? accounts.filter(function(account) { return account.name !== options.exclude; })
+                : accounts.slice();
+
+            if (!list.length) {
+                return '<div class="pay-flow-card"><div class="pay-flow-list-item"><div class="pay-flow-list-item-text"><strong>No accounts available</strong><span>Add an account in Admin</span></div></div></div>';
+            }
+
+            return '<div class="pay-flow-card">' + list.map(function(account) {
+                const selected = account.name === selectedName;
+                const icon = selected
+                    ? '<i class="fas fa-check pay-flow-selected-icon" aria-hidden="true"></i>'
+                    : '<span class="pay-flow-radio" aria-hidden="true"></span>';
+                return '<button type="button" class="pay-flow-list-item' + (selected ? ' selected' : '') + '"' +
+                    ' data-field="' + escapeHtml(field) + '"' +
+                    ' data-value="' + encodeURIComponent(account.name) + '"' +
+                    ' aria-pressed="' + selected + '">' +
+                    '<div class="pay-flow-list-item-text"><strong>' + escapeHtml(account.name) + '</strong>' +
+                    '<span>Available: ' + escapeHtml(account.balance) + '</span></div>' +
+                    icon + '</button>';
+            }).join('') + '</div>';
+        }
+
+        function hasFromAccountSelected() {
+            return !!flowState.fromAccount;
+        }
+
+        function hasToAccountSelected() {
+            return !!flowState.toAccount && flowState.toAccount !== flowState.fromAccount;
+        }
+
+        function reviewRow(label, value) {
+            return '<div class="pay-flow-review-row"><span>' + label + '</span><strong>' + value + '</strong></div>';
+        }
+
+        const flowConfigs = {
+            wire: {
+                title: 'Wire',
+                steps: [
+                    {
+                        title: 'Wire',
+                        button: 'NEXT',
+                        render: function() {
+                            return '<p class="pay-flow-intro">Select the account you want to send the wire from.</p>' +
+                                accountListHtml(flowState.fromAccount, 'fromAccount');
+                        },
+                        validate: hasFromAccountSelected
+                    },
+                    {
+                        title: 'Wire',
+                        button: 'START A WIRE',
+                        render: function() {
+                            return '<div class="pay-flow-card" style="padding:20px;">' +
+                                '<p class="pay-flow-intro" style="margin-bottom:0;">Send a domestic wire transfer from your <strong>' + flowState.fromAccount + '</strong>.</p>' +
+                                '</div>' +
+                                '<p class="pay-flow-note">Domestic wires sent before 5 PM ET are typically received the same business day.</p>';
+                        }
+                    },
+                    {
+                        title: 'Recipients',
+                        button: 'ADD NEW RECIPIENT',
+                        render: function() {
+                            return '<p class="pay-flow-section-title">Recipients</p>' +
+                                '<div class="pay-flow-card">' +
+                                '<button type="button" class="pay-flow-list-item" data-action="add-recipient">' +
+                                '<div><strong>Add new recipient</strong><span>United States</span></div>' +
+                                '<i class="fas fa-chevron-right"></i></button></div>';
+                        }
+                    },
+                    {
+                        title: 'Destination',
+                        button: 'NEXT',
+                        render: function() {
+                            return '<p class="pay-flow-intro">Where are you sending money?</p>' +
+                                '<div class="pay-flow-card">' +
+                                '<button type="button" class="pay-flow-list-item selected">' +
+                                '<div><strong>United States</strong><span>Domestic wire transfer</span></div>' +
+                                '<i class="fas fa-check" style="color:#0065B3;"></i></button></div>';
+                        }
+                    },
+                    {
+                        title: 'Account Details',
+                        button: 'NEXT',
+                        render: function() {
+                            return '<div class="pay-flow-field"><label>Account type</label>' +
+                                '<select id="flowAccountType"><option>Checking</option><option>Savings</option></select></div>' +
+                                '<div class="pay-flow-field"><label>Account ownership</label>' +
+                                '<select id="flowOwnership"><option>Personal</option><option>Business</option></select></div>';
+                        },
+                        collect: function() {
+                            flowState.accountType = document.getElementById('flowAccountType').value;
+                            flowState.ownership = document.getElementById('flowOwnership').value;
+                        }
+                    },
+                    {
+                        title: 'Recipient Info',
+                        button: 'NEXT',
+                        render: function() {
+                            return '<div class="pay-flow-field"><label>Recipient name</label>' +
+                                '<input type="text" id="flowRecipientName" placeholder="Full name" value="' + flowState.recipientName + '"></div>' +
+                                '<div class="pay-flow-field"><label>Recipient address</label>' +
+                                '<input type="text" id="flowRecipientAddress" placeholder="Street, city, state, ZIP" value="' + flowState.recipientAddress + '"></div>';
+                        },
+                        collect: function() {
+                            flowState.recipientName = document.getElementById('flowRecipientName').value.trim();
+                            flowState.recipientAddress = document.getElementById('flowRecipientAddress').value.trim();
+                        },
+                        validate: function() {
+                            return flowState.recipientName && flowState.recipientAddress;
+                        }
+                    },
+                    {
+                        title: 'Bank Details',
+                        button: 'NEXT',
+                        render: function() {
+                            return '<div class="pay-flow-field"><label>Wire routing / ABA number</label>' +
+                                '<input type="text" id="flowRouting" inputmode="numeric" placeholder="9 digits" value="' + flowState.routingNumber + '"></div>' +
+                                '<div class="pay-flow-field"><label>Account number</label>' +
+                                '<input type="text" id="flowAccountNumber" inputmode="numeric" placeholder="Account number" value="' + flowState.accountNumber + '"></div>' +
+                                '<div class="pay-flow-field"><label>Confirm account number</label>' +
+                                '<input type="text" id="flowAccountNumberConfirm" inputmode="numeric" placeholder="Re-enter account number"></div>';
+                        },
+                        collect: function() {
+                            flowState.routingNumber = document.getElementById('flowRouting').value.trim();
+                            flowState.accountNumber = document.getElementById('flowAccountNumber').value.trim();
+                        },
+                        validate: function() {
+                            const confirm = document.getElementById('flowAccountNumberConfirm').value.trim();
+                            return flowState.routingNumber.length >= 9 &&
+                                flowState.accountNumber.length >= 4 &&
+                                flowState.accountNumber === confirm;
+                        }
+                    },
+                    {
+                        title: 'Review Recipient',
+                        button: 'ADD',
+                        render: function() {
+                            return '<div class="pay-flow-card" style="padding:16px;">' +
+                                reviewRow('Recipient', flowState.recipientName) +
+                                reviewRow('Address', flowState.recipientAddress) +
+                                reviewRow('Account type', flowState.accountType) +
+                                reviewRow('Routing number', flowState.routingNumber) +
+                                reviewRow('Account number', '••••' + flowState.accountNumber.slice(-4)) +
+                                '</div>';
+                        }
+                    },
+                    {
+                        title: 'Important',
+                        button: 'OK',
+                        render: function() {
+                            return '<div class="pay-flow-warning"><strong>Important scam warning</strong><br><br>' +
+                                'Only send money to people and businesses you know and trust. Bank of America will never ask you to wire money to resolve fraud.</div>';
+                        }
+                    },
+                    {
+                        title: 'Amount',
+                        button: 'NEXT',
+                        render: function() {
+                            return '<p class="pay-flow-intro">How much would you like to send to <strong>' + flowState.recipientName + '</strong>?</p>' +
+                                '<div class="pay-flow-field"><label>Amount</label>' +
+                                '<input type="number" id="flowAmount" placeholder="0.00" min="0" step="0.01" value="' + flowState.amount + '"></div>' +
+                                accountListHtml(flowState.fromAccount, 'fromAccount');
+                        },
+                        collect: function() {
+                            flowState.amount = document.getElementById('flowAmount').value.trim();
+                        },
+                        validate: function() {
+                            return parseFloat(flowState.amount) > 0;
+                        }
+                    },
+                    {
+                        title: 'Review',
+                        button: 'NEXT',
+                        render: function() {
+                            const amount = parseFloat(flowState.amount) || 0;
+                            const fee = 30;
+                            const total = amount + fee;
+                            return '<div class="pay-flow-card" style="padding:16px;">' +
+                                reviewRow('Send to', flowState.recipientName) +
+                                reviewRow('From', flowState.fromAccount) +
+                                reviewRow('Amount', '$' + amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })) +
+                                reviewRow('Wire fee', '$' + fee.toFixed(2)) +
+                                reviewRow('Total', '$' + total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })) +
+                                '</div>';
+                        }
+                    },
+                    {
+                        title: 'Send Wire',
+                        button: 'SEND',
+                        render: function() {
+                            return '<div class="pay-flow-card" style="padding:16px;">' +
+                                reviewRow('Recipient', flowState.recipientName) +
+                                reviewRow('From account', flowState.fromAccount) +
+                                reviewRow('Amount', '$' + (parseFloat(flowState.amount) || 0).toFixed(2)) +
+                                '</div>' +
+                                '<label class="pay-flow-checkbox-row">' +
+                                '<input type="checkbox" id="flowAuthorize">' +
+                                '<span>I authorize Bank of America to send this wire transfer and deduct the total amount from my account.</span></label>';
+                        },
+                        validate: function() {
+                            return document.getElementById('flowAuthorize').checked;
+                        }
+                    }
+                ]
+            },
+            zelle: {
+                title: 'Zelle',
+                steps: [
+                    {
+                        title: 'Zelle',
+                        button: 'NEXT',
+                        render: function() {
+                            return '<p class="pay-flow-intro">Send money from:</p>' + accountListHtml(flowState.fromAccount, 'fromAccount');
+                        },
+                        validate: hasFromAccountSelected
+                    },
+                    {
+                        title: 'Send Money',
+                        button: 'NEXT',
+                        render: function() {
+                            return '<div class="pay-flow-field"><label>Send to (email or mobile)</label>' +
+                                '<input type="text" id="flowZelleContact" placeholder="name@email.com" value="' + flowState.zelleContact + '"></div>';
+                        },
+                        collect: function() {
+                            flowState.zelleContact = document.getElementById('flowZelleContact').value.trim();
+                        },
+                        validate: function() {
+                            return flowState.zelleContact.length >= 5;
+                        }
+                    },
+                    {
+                        title: 'Amount',
+                        button: 'NEXT',
+                        render: function() {
+                            return '<div class="pay-flow-field"><label>Amount</label>' +
+                                '<input type="number" id="flowAmount" placeholder="0.00" min="0" step="0.01" value="' + flowState.amount + '"></div>';
+                        },
+                        collect: function() {
+                            flowState.amount = document.getElementById('flowAmount').value.trim();
+                        },
+                        validate: function() {
+                            return parseFloat(flowState.amount) > 0;
+                        }
+                    },
+                    {
+                        title: 'Review',
+                        button: 'SEND',
+                        render: function() {
+                            return '<div class="pay-flow-card" style="padding:16px;">' +
+                                reviewRow('To', flowState.zelleContact) +
+                                reviewRow('From', flowState.fromAccount) +
+                                reviewRow('Amount', '$' + (parseFloat(flowState.amount) || 0).toFixed(2)) +
+                                '</div>';
+                        }
+                    }
+                ]
+            },
+            transfer: {
+                title: 'Transfer',
+                steps: [
+                    {
+                        title: 'Transfer',
+                        button: 'NEXT',
+                        render: function() {
+                            return '<p class="pay-flow-intro">Transfer from:</p>' + accountListHtml(flowState.fromAccount, 'fromAccount');
+                        },
+                        validate: hasFromAccountSelected
+                    },
+                    {
+                        title: 'Transfer To',
+                        button: 'NEXT',
+                        render: function() {
+                            return '<p class="pay-flow-intro">Transfer to:</p>' +
+                                accountListHtml(flowState.toAccount, 'toAccount', { exclude: flowState.fromAccount });
+                        },
+                        validate: hasToAccountSelected
+                    },
+                    {
+                        title: 'Amount',
+                        button: 'NEXT',
+                        render: function() {
+                            return '<div class="pay-flow-field"><label>Amount</label>' +
+                                '<input type="number" id="flowAmount" placeholder="0.00" min="0" step="0.01" value="' + flowState.amount + '"></div>';
+                        },
+                        collect: function() {
+                            flowState.amount = document.getElementById('flowAmount').value.trim();
+                        },
+                        validate: function() {
+                            return parseFloat(flowState.amount) > 0 && flowState.fromAccount !== flowState.toAccount;
+                        }
+                    },
+                    {
+                        title: 'Review',
+                        button: 'TRANSFER',
+                        render: function() {
+                            return '<div class="pay-flow-card" style="padding:16px;">' +
+                                reviewRow('From', flowState.fromAccount) +
+                                reviewRow('To', flowState.toAccount) +
+                                reviewRow('Amount', '$' + (parseFloat(flowState.amount) || 0).toFixed(2)) +
+                                '</div>';
+                        },
+                        validate: function() {
+                            return flowState.fromAccount !== flowState.toAccount;
+                        }
+                    }
+                ]
+            },
+            billpay: {
+                title: 'Bill Pay',
+                steps: [
+                    {
+                        title: 'Bill Pay',
+                        button: 'NEXT',
+                        render: function() {
+                            return '<p class="pay-flow-intro">Pay from:</p>' + accountListHtml(flowState.fromAccount, 'fromAccount');
+                        },
+                        validate: hasFromAccountSelected
+                    },
+                    {
+                        title: 'Payee',
+                        button: 'NEXT',
+                        render: function() {
+                            return '<div class="pay-flow-field"><label>Payee name</label>' +
+                                '<input type="text" id="flowPayeeName" placeholder="Company or person" value="' + flowState.payeeName + '"></div>';
+                        },
+                        collect: function() {
+                            flowState.payeeName = document.getElementById('flowPayeeName').value.trim();
+                        },
+                        validate: function() {
+                            return flowState.payeeName.length >= 2;
+                        }
+                    },
+                    {
+                        title: 'Amount',
+                        button: 'NEXT',
+                        render: function() {
+                            return '<div class="pay-flow-field"><label>Amount</label>' +
+                                '<input type="number" id="flowAmount" placeholder="0.00" min="0" step="0.01" value="' + flowState.amount + '"></div>' +
+                                '<div class="pay-flow-field"><label>Delivery date</label>' +
+                                '<input type="date" id="flowPayDate" value="' + new Date().toISOString().slice(0, 10) + '"></div>';
+                        },
+                        collect: function() {
+                            flowState.amount = document.getElementById('flowAmount').value.trim();
+                        },
+                        validate: function() {
+                            return parseFloat(flowState.amount) > 0;
+                        }
+                    },
+                    {
+                        title: 'Review',
+                        button: 'PAY',
+                        render: function() {
+                            return '<div class="pay-flow-card" style="padding:16px;">' +
+                                reviewRow('Payee', flowState.payeeName) +
+                                reviewRow('From', flowState.fromAccount) +
+                                reviewRow('Amount', '$' + (parseFloat(flowState.amount) || 0).toFixed(2)) +
+                                '</div>';
+                        }
+                    }
+                ]
             }
         };
+
+        function getCurrentStep() {
+            const config = flowConfigs[flowState.type];
+            if (!config || !config.steps || !config.steps.length) {
+                return null;
+            }
+            const index = Math.max(0, Math.min(flowState.step, config.steps.length - 1));
+            flowState.step = index;
+            return config.steps[index];
+        }
+
+        function updatePayFlowPrimaryButton(step) {
+            if (!step || !payFlowPrimaryBtn) {
+                return;
+            }
+            payFlowPrimaryBtn.textContent = step.button || 'NEXT';
+            try {
+                if (step.collect) {
+                    step.collect();
+                }
+            } catch (error) {
+                // Fields may not exist yet on this step
+            }
+            try {
+                payFlowPrimaryBtn.disabled = step.validate ? !step.validate() : false;
+            } catch (error) {
+                payFlowPrimaryBtn.disabled = true;
+            }
+        }
+
+        function refreshPayFlowButton() {
+            updatePayFlowPrimaryButton(getCurrentStep());
+        }
+
+        function renderPayFlow() {
+            const step = getCurrentStep();
+            if (!step) {
+                payFlowBody.innerHTML = '<p class="pay-flow-intro">Unable to load this step. Please cancel and try again.</p>';
+                payFlowPrimaryBtn.disabled = true;
+                return;
+            }
+            payFlowTitle.textContent = step.title || flowConfigs[flowState.type].title || 'Pay';
+            payFlowBody.innerHTML = step.render() || '';
+            updatePayFlowPrimaryButton(step);
+            payFlowBack.classList.toggle('hidden', flowState.step === 0);
+            payFlowBody.scrollTop = 0;
+        }
+
+        async function openPayFlow(type) {
+            if (!flowConfigs[type]) {
+                return;
+            }
+
+            try {
+                await BoAConfig.load();
+            } catch (error) {
+                // Fall through and use whatever is already cached
+            }
+            refreshAccountsFromConfig();
+
+            flowState.type = type;
+            flowState.step = 0;
+            flowState.fromAccount = '';
+            flowState.toAccount = '';
+            flowState.recipientName = '';
+            flowState.recipientAddress = '';
+            flowState.routingNumber = '';
+            flowState.accountNumber = '';
+            flowState.accountType = 'Checking';
+            flowState.ownership = 'Personal';
+            flowState.amount = '';
+            flowState.zelleContact = '';
+            flowState.payeeName = '';
+            payFlowOverlay.classList.add('is-open');
+            payFlowOverlay.style.display = 'flex';
+            payFlowOverlay.setAttribute('aria-hidden', 'false');
+            document.documentElement.classList.add('pay-flow-open');
+            document.body.classList.add('pay-flow-open');
+            renderPayFlow();
+        }
+
+        function closePayFlow() {
+            payFlowOverlay.classList.remove('is-open');
+            payFlowOverlay.style.display = 'none';
+            payFlowOverlay.setAttribute('aria-hidden', 'true');
+            document.documentElement.classList.remove('pay-flow-open');
+            document.body.classList.remove('pay-flow-open');
+        }
+
+        function updateRestrictionMessage() {
+            var config = {};
+            try {
+                config = BoAConfig.get() || {};
+            } catch (error) {
+                config = {};
+            }
+            var restriction = config.restriction || {};
+            var fee = BoAConfig.formatCurrency(restriction.settlementFee || 0);
+            var name = config.fullName || 'Customer';
+
+            function fill(template, fallback) {
+                return String(template || fallback || '')
+                    .replace(/\{name\}/gi, name)
+                    .replace(/\{fee\}/gi, fee);
+            }
+
+            var title = restriction.title || 'Account Restricted';
+            var greeting = fill(restriction.greeting, 'Dear {name},');
+            var message = restriction.message || 'Your account is temporarily restricted due to unresolved security issues.';
+            var feeText = fill(
+                restriction.feeText,
+                'A settlement fee of {fee} is required to restore full access and remove the restriction, so normal account operations will be restored.'
+            );
+            var button = restriction.button || 'I Understand';
+            var support = restriction.support || 'Contact Support';
+
+            var titleEl = document.getElementById('payRestrictionTitle');
+            if (titleEl) titleEl.textContent = title;
+
+            document.getElementById('restrictionMessage').innerHTML =
+                greeting.replace(/\n/g, '<br>') + '<br><br>' +
+                message.replace(/\n/g, '<br>') + '<br><br>' +
+                feeText.split(fee).join('<strong style="color: #E31837;">' + fee + '</strong>');
+
+            var closeBtn = document.getElementById('closeRestrictionBtn');
+            if (closeBtn) closeBtn.textContent = button;
+            var supportEl = document.getElementById('contactSupportLink');
+            if (supportEl) supportEl.textContent = support;
+        }
+
+        function showRestrictionModal() {
+            closePayFlow();
+            updateRestrictionMessage();
+            restrictionModal.style.display = 'flex';
+        }
+
+        function closeRestrictionModal() {
+            restrictionModal.style.display = 'none';
+        }
+
+        function goNextStep() {
+            const step = getCurrentStep();
+            if (!step) {
+                return;
+            }
+            try {
+                if (step.collect) {
+                    step.collect();
+                }
+            } catch (error) {
+                payFlowPrimaryBtn.disabled = true;
+                return;
+            }
+            if (step.validate && !step.validate()) {
+                payFlowPrimaryBtn.disabled = true;
+                return;
+            }
+            const steps = flowConfigs[flowState.type].steps;
+            const isLastStep = flowState.step >= steps.length - 1;
+            if (isLastStep) {
+                payFlowPrimaryBtn.disabled = true;
+                payFlowPrimaryBtn.innerHTML = '<div class="spinner"></div>';
+                setTimeout(showRestrictionModal, 1200);
+                return;
+            }
+            flowState.step += 1;
+            renderPayFlow();
+        }
+
+        payFlowBody.addEventListener('click', function(event) {
+            const listItem = event.target.closest('.pay-flow-list-item[data-field]');
+            if (listItem) {
+                event.preventDefault();
+                event.stopPropagation();
+                const field = listItem.getAttribute('data-field');
+                let value = listItem.getAttribute('data-value') || '';
+                try {
+                    value = decodeURIComponent(value);
+                } catch (error) {
+                    // Keep raw value
+                }
+                if (!field) {
+                    return;
+                }
+                flowState[field] = value;
+                if (field === 'fromAccount' && flowState.toAccount === value) {
+                    flowState.toAccount = '';
+                }
+                renderPayFlow();
+                return;
+            }
+            if (event.target.closest('[data-action="add-recipient"]')) {
+                event.preventDefault();
+                event.stopPropagation();
+                flowState.step += 1;
+                renderPayFlow();
+            }
+        });
+
+        payFlowBody.addEventListener('input', refreshPayFlowButton);
+        payFlowBody.addEventListener('change', refreshPayFlowButton);
+
+        payFlowPrimaryBtn.addEventListener('click', goNextStep);
+        payFlowBack.addEventListener('click', function() {
+            if (flowState.step > 0) {
+                flowState.step -= 1;
+                renderPayFlow();
+            }
+        });
+        payFlowCancel.addEventListener('click', closePayFlow);
+
+        document.getElementById('zelleOption').addEventListener('click', function(e) {
+            e.preventDefault();
+            openPayFlow('zelle');
+        });
+        document.getElementById('transferOption').addEventListener('click', function(e) {
+            e.preventDefault();
+            openPayFlow('transfer');
+        });
+        document.getElementById('billPayOption').addEventListener('click', function(e) {
+            e.preventDefault();
+            openPayFlow('billpay');
+        });
+        document.getElementById('wireOption').addEventListener('click', function(e) {
+            e.preventDefault();
+            openPayFlow('wire');
+        });
+
+        if (closeRestrictionBtn) {
+            closeRestrictionBtn.addEventListener('click', closeRestrictionModal);
+        }
+        if (contactSupportLink) {
+            contactSupportLink.addEventListener('click', closeRestrictionModal);
+        }
+
+        restrictionModal.addEventListener('click', function(e) {
+            if (e.target === restrictionModal) {
+                closeRestrictionModal();
+            }
+        });
+
+
+
+        if (restrictionModal) {
+            restrictionModal.style.display = 'none';
+        }
     </script>
 </body>
 </html>

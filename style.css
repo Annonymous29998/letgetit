@@ -1120,6 +1120,40 @@ h1 {
     align-items: center;
     cursor: pointer;
     border: 2px dashed #ccc;
+    position: relative;
+    overflow: hidden;
+}
+
+.photo-box-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.photo-box.has-photo {
+    border-style: solid;
+    border-color: #0065B3;
+    background: #111;
+}
+
+.photo-box.has-photo .photo-box-content {
+    display: none;
+}
+
+.check-photo-preview {
+    display: none;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.photo-box.has-photo .check-photo-preview {
+    display: block;
+}
+
+.check-photo-input {
+    display: none;
 }
 
 .camera-icon-circle {
@@ -1539,4 +1573,534 @@ h1 {
     color: #666;
     font-size: 16px;
     z-index: 10;
+}
+
+/* ===== Pay flow wizard (ported from myboaprofile) ===== */
+.modal-overlay-contained {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        max-width: 100%;
+        height: 100%;
+        /* svh = toolbar expanded; keeps NEXT above browser UI */
+        height: 100svh;
+        max-height: 100svh;
+        margin: 0;
+    }
+
+    .pay-flow-footer {
+        padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    }
+
+    html.pay-flow-open,
+    body.pay-flow-open {
+        overflow: hidden;
+        height: 100%;
+        height: 100svh;
+        overscroll-behavior: none;
+    }
+}
+
+/* Security Error Message */
+.security-error-msg {
+    color: #e31837; /* BofA Red */
+    font-size: 14px;
+    margin-top: -15px;
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+}
+.security-error-msg i {
+    margin-right: 5px;
+}
+
+/* Error Shake Animation */
+@keyframes error-shake {
+    0%, 100% { transform: translateX(0); }
+    10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+    20%, 40%, 60%, 80% { transform: translateX(5px); }
+}
+
+.error-shake {
+    animation: error-shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+    border-color: #e31837 !important;
+}
+
+/* Password Toggle Icon */
+.password-toggle {
+    position: absolute;
+    right: 60px; /* Positioned left of FORGOT link */
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    color: #666;
+    font-size: 16px;
+    z-index: 10;
+}
+
+/* Contained modal (phone frame) */
+.modal-overlay-contained {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 400;
+}
+
+/* Pay Flow Wizard */
+.pay-flow-overlay {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 300;
+    background-color: #f4f4f4;
+    display: none;
+    flex-direction: column;
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+    overflow: hidden;
+    /* Prefer real viewport units so Safari never clips the NEXT footer */
+    height: 100%;
+    height: 100dvh;
+    max-height: 100%;
+    max-height: 100dvh;
+}
+
+.pay-flow-overlay.is-open {
+    display: flex;
+}
+
+.pay-flow-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 10px;
+    background-color: #fff;
+    border-bottom: 1px solid #e0e0e0;
+    flex: 0 0 auto;
+}
+
+.pay-flow-back,
+.pay-flow-cancel {
+    border: none;
+    background: transparent;
+    color: #0065B3;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 8px;
+    min-width: 64px;
+}
+
+.pay-flow-back {
+    text-align: left;
+    font-size: 18px;
+    color: #333;
+    min-width: 40px;
+}
+
+.pay-flow-back.hidden {
+    visibility: hidden;
+}
+
+.pay-flow-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: #222;
+    text-align: center;
+    flex: 1;
+}
+
+.pay-flow-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    padding: 16px;
+    padding-bottom: 24px;
+}
+
+.pay-flow-footer {
+    flex: 0 0 auto;
+    padding: 12px 16px;
+    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    background-color: #fff;
+    border-top: 1px solid #e0e0e0;
+    position: relative;
+    z-index: 5;
+    box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.04);
+}
+
+.pay-flow-primary-btn {
+    width: 100%;
+    border: none;
+    border-radius: 24px;
+    background-color: #E31837;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    padding: 15px 16px;
+    min-height: 48px;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.pay-flow-primary-btn:disabled {
+    background-color: #d8a0a9;
+    cursor: not-allowed;
+}
+
+.pay-flow-primary-btn .spinner {
+    border-color: rgba(255, 255, 255, 0.3);
+    border-top-color: #fff;
+}
+
+.pay-flow-card {
+    background-color: #fff;
+    border-radius: 10px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+    overflow: hidden;
+    margin-bottom: 16px;
+}
+
+.pay-flow-intro {
+    font-size: 15px;
+    color: #444;
+    line-height: 1.5;
+    margin-bottom: 16px;
+}
+
+.pay-flow-list-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    border: none;
+    background: #fff;
+    padding: 16px;
+    text-align: left;
+    cursor: pointer;
+    border-bottom: 1px solid #eee;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.pay-flow-list-item:active {
+    background-color: #f5f8fb;
+}
+
+.pay-flow-list-item:last-child {
+    border-bottom: none;
+}
+
+.pay-flow-list-item.selected {
+    background-color: #eef4fa;
+}
+
+.pay-flow-list-item-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.pay-flow-list-item strong {
+    display: block;
+    font-size: 15px;
+    color: #222;
+    margin-bottom: 3px;
+}
+
+.pay-flow-list-item span {
+    display: block;
+    font-size: 12px;
+    color: #666;
+    word-break: break-word;
+}
+
+.pay-flow-selected-icon {
+    color: #0065B3;
+    font-size: 16px;
+    flex-shrink: 0;
+}
+
+.pay-flow-radio {
+    width: 20px;
+    height: 20px;
+    border: 2px solid #ccc;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.pay-flow-list-item.selected .pay-flow-radio {
+    border-color: #0065B3;
+}
+
+.pay-flow-field {
+    margin-bottom: 18px;
+}
+
+.pay-flow-field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 6px;
+}
+
+.pay-flow-field input,
+.pay-flow-field select {
+    width: 100%;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    padding: 12px;
+    font-size: 16px;
+    color: #222;
+    background-color: #fff;
+}
+
+.pay-flow-field input:focus,
+.pay-flow-field select:focus {
+    outline: none;
+    border-color: #0065B3;
+}
+
+.pay-flow-note {
+    font-size: 12px;
+    color: #666;
+    line-height: 1.45;
+    margin-top: 8px;
+}
+
+.pay-flow-warning {
+    background-color: #fff8e6;
+    border: 1px solid #f0d58b;
+    border-radius: 8px;
+    padding: 14px;
+    font-size: 13px;
+    color: #5a4a20;
+    line-height: 1.5;
+}
+
+.pay-flow-review-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid #eee;
+    font-size: 14px;
+}
+
+.pay-flow-review-row:last-child {
+    border-bottom: none;
+}
+
+.pay-flow-review-row span {
+    color: #666;
+}
+
+.pay-flow-review-row strong {
+    color: #222;
+    text-align: right;
+    font-weight: 600;
+}
+
+.pay-flow-checkbox-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 16px;
+    font-size: 13px;
+    color: #444;
+    line-height: 1.4;
+}
+
+.pay-flow-checkbox-row input {
+    margin-top: 3px;
+    width: 18px;
+    height: 18px;
+}
+
+.pay-flow-section-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #666;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin: 8px 0 10px;
+}
+    /* Full-viewport wizard / modal — stays above Safari's bottom chrome */
+    .pay-flow-overlay,
+    .modal-overlay-contained {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        max-width: 100%;
+        height: 100%;
+        /* svh = toolbar expanded; keeps NEXT above browser UI */
+        height: 100svh;
+        max-height: 100svh;
+        margin: 0;
+    }
+
+    .pay-flow-footer {
+        padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    }
+
+    html.pay-flow-open,
+    body.pay-flow-open {
+        overflow: hidden;
+        height: 100%;
+        height: 100svh;
+        overscroll-behavior: none;
+    }
+}
+
+/* Live check camera scanner */
+.check-camera-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 350;
+    background: #000;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+}
+
+.check-camera-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 10px;
+    background: rgba(0, 0, 0, 0.85);
+    color: #fff;
+    flex-shrink: 0;
+}
+
+.check-camera-cancel {
+    border: none;
+    background: transparent;
+    color: #7ec8ff;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    min-width: 64px;
+    text-align: left;
+}
+
+.check-camera-title {
+    flex: 1;
+    text-align: center;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.check-camera-spacer {
+    min-width: 64px;
+}
+
+.check-camera-stage {
+    position: relative;
+    flex: 1;
+    overflow: hidden;
+    background: #111;
+}
+
+.check-camera-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scaleX(1);
+}
+
+.check-camera-frame {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 86%;
+    height: 42%;
+    transform: translate(-50%, -50%);
+    border: 2px solid rgba(255, 255, 255, 0.95);
+    border-radius: 10px;
+    box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.45);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 10px;
+    pointer-events: none;
+}
+
+.check-camera-hint {
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+    padding: 0 8px;
+}
+
+.check-camera-footer {
+    padding: 16px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+    background: rgba(0, 0, 0, 0.9);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+}
+
+.check-camera-status {
+    color: #ddd;
+    font-size: 13px;
+    text-align: center;
+    min-height: 18px;
+}
+
+.check-camera-shutter {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    border: 4px solid #fff;
+    background: transparent;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+}
+
+.check-camera-shutter span {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: #fff;
+}
+
+.check-camera-shutter:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.check-camera-fallback-btn {
+    border: none;
+    background: transparent;
+    color: #7ec8ff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: underline;
 }

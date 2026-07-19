@@ -9,10 +9,10 @@ let sessionRefreshTimer = null;
 
 const sections = {
     overview: { title: 'Overview', subtitle: 'Summary for the selected customer account' },
-    users: { title: 'Users', subtitle: 'Create customers, set login, balances, and transfer message' },
+    users: { title: 'Users', subtitle: 'Create customers, set login, balances, and restriction hint' },
     accounts: { title: 'Accounts', subtitle: 'Advanced: add or edit additional accounts' },
     transactions: { title: 'Transactions', subtitle: 'Edit pay and transfer history for the selected user' },
-    messages: { title: 'Messages', subtitle: 'Invest page restriction message' },
+    messages: { title: 'Restriction', subtitle: 'Edit the Account Restricted popup for Pay & Transfer and Invest' },
     invest: { title: 'Investments', subtitle: 'Manage portfolio summary and holdings' },
     security: { title: 'Admin Security', subtitle: 'Update admin console login credentials' }
 };
@@ -137,14 +137,24 @@ function formatCurrency(amount) {
     }).format(Number(amount) || 0);
 }
 
+let toastTimer = null;
+
 function showToast(message, isError) {
     const toast = document.getElementById('toast');
     if (!toast) return;
+
+    if (toastTimer) {
+        clearTimeout(toastTimer);
+        toastTimer = null;
+    }
+
     toast.textContent = message;
-    toast.className = isError ? 'toast error' : 'toast';
-    toast.hidden = false;
-    setTimeout(function () {
-        toast.hidden = true;
+    toast.className = 'toast' + (isError ? ' toast-error' : ' toast-success') + ' is-visible';
+    toast.setAttribute('role', isError ? 'alert' : 'status');
+
+    toastTimer = setTimeout(function () {
+        toast.classList.remove('is-visible');
+        toastTimer = null;
     }, 3200);
 }
 
@@ -266,37 +276,55 @@ function ensureAccount(user, name, balance) {
 function syncQuickBalancesFromUser(user) {
     const current = findAccount(user, 'Current Account');
     const savings = findAccount(user, 'Savings Account');
+    const checking = findAccount(user, 'Checking Account') || findAccount(user, 'Money Market Account');
     setFieldValue('currentAccountBalance', current ? current.balance : 0);
     setFieldValue('savingsAccountBalance', savings ? savings.balance : 0);
+    setFieldValue('checkingAccountBalance', checking ? checking.balance : 0);
 }
 
 function syncQuickBalancesToUser(user) {
     const currentBal = parseFloat(document.getElementById('currentAccountBalance').value) || 0;
     const savingsBal = parseFloat(document.getElementById('savingsAccountBalance').value) || 0;
+    const checkingBal = parseFloat(document.getElementById('checkingAccountBalance').value) || 0;
+
     ensureAccount(user, 'Current Account', currentBal);
     ensureAccount(user, 'Savings Account', savingsBal);
+
+    // Drop legacy Money Market name; only keep Checking when it has a balance.
+    user.accounts = (user.accounts || []).filter(function (account) {
+        return account.name !== 'Money Market Account' && account.name !== 'Checking Account';
+    });
+    if (checkingBal > 0) {
+        user.accounts.push({ name: 'Checking Account', balance: checkingBal });
+    }
 }
 
 function canCreateUser() {
-    return appData.users.length < (userLimits.maxUsers || 10);
+    if (userLimits.maxUsers == null) {
+        return true;
+    }
+    return appData.users.length < userLimits.maxUsers;
 }
 
 function updateUserLimitUI() {
-    const max = userLimits.maxUsers || 10;
+    const max = userLimits.maxUsers;
     const count = appData ? appData.users.length : 0;
     const limitLabel = document.getElementById('userLimitLabel');
     const createBtn = document.getElementById('createUserBtn');
     const statUserCount = document.getElementById('statUserCount');
 
     if (limitLabel) {
-        limitLabel.textContent = count + ' of ' + max + ' users used';
+        limitLabel.textContent = max == null
+            ? count + ' users (unlimited)'
+            : count + ' of ' + max + ' users used';
     }
     if (statUserCount) {
-        statUserCount.textContent = count + ' / ' + max;
+        statUserCount.textContent = max == null ? String(count) : count + ' / ' + max;
     }
     if (createBtn) {
-        createBtn.disabled = count >= max;
-        createBtn.title = count >= max ? USER_LIMIT_MESSAGE : '';
+        const blocked = max != null && count >= max;
+        createBtn.disabled = blocked;
+        createBtn.title = blocked ? USER_LIMIT_MESSAGE : '';
     }
 
     const deleteBtn = document.getElementById('deleteUserBtn');
@@ -319,7 +347,7 @@ function applyServerPayload(payload) {
         users: payload.users || []
     };
     userLimits = payload.limits || {
-        maxUsers: 10,
+        maxUsers: null,
         userCount: appData.users.length,
         onlineCount: 0
     };
@@ -338,10 +366,81 @@ function ensureUserShape(user) {
     user.accounts = user.accounts || [];
     user.transactions = user.transactions || [];
     user.transferError = user.transferError || { title: 'Error', message: '', button: 'Retry' };
-    user.restriction = user.restriction || { message: '', settlementFee: 0 };
+    user.restriction = normalizeRestriction(user.restriction);
+    user.loginPassword = user.loginPassword || '';
     user.invest = user.invest || { totalValue: 0, changeAmount: 0, changePercent: 0, holdings: [] };
     user.invest.holdings = user.invest.holdings || [];
     return user;
+}
+
+function defaultRestriction() {
+    return {
+        title: 'Account Restricted',
+        greeting: 'Dear {name},',
+        message: 'Your account is temporarily restricted due to unresolved security issues.',
+        feeText: 'A settlement fee of {fee} is required to restore full access and remove the restriction, so normal account operations will be restored.',
+        button: 'I Understand',
+        support: 'Contact Support',
+        settlementFee: 25000
+    };
+}
+
+function normalizeRestriction(restriction) {
+    const defaults = defaultRestriction();
+    const next = Object.assign({}, defaults, restriction || {});
+    next.settlementFee = Number(next.settlementFee) || 0;
+    if (!next.title) next.title = defaults.title;
+    if (!next.greeting) next.greeting = defaults.greeting;
+    if (!next.feeText) next.feeText = defaults.feeText;
+    if (!next.button) next.button = defaults.button;
+    if (!next.support) next.support = defaults.support;
+    return next;
+}
+
+function fillRestrictionPlaceholders(template, name, feeFormatted) {
+    return String(template || '')
+        .replace(/\{name\}/gi, name || 'Customer')
+        .replace(/\{fee\}/gi, feeFormatted || '$0.00');
+}
+
+function updateRestrictionPreview() {
+    const user = getSelectedUser();
+    const name = (user && user.fullName) || 'Customer';
+    const feeValue = document.getElementById('settlementFee') ? document.getElementById('settlementFee').value : '0';
+    const fee = formatCurrency(parseFloat(feeValue) || 0);
+    const title = (document.getElementById('restrictionTitle') || {}).value;
+    const greetingRaw = (document.getElementById('restrictionGreeting') || {}).value;
+    const message = (document.getElementById('restrictionMessage') || {}).value || '';
+    const feeTextRaw = (document.getElementById('restrictionFeeText') || {}).value;
+    const button = (document.getElementById('restrictionButton') || {}).value;
+    const support = (document.getElementById('restrictionSupport') || {}).value;
+
+    const greeting = fillRestrictionPlaceholders(String(greetingRaw || 'Dear {name},').trim(), name, fee);
+    const feeText = fillRestrictionPlaceholders(
+        String(feeTextRaw || 'A settlement fee of {fee} is required to restore full access and remove the restriction, so normal account operations will be restored.').trim(),
+        name,
+        fee
+    );
+
+    const titleEl = document.getElementById('restrictionPreviewTitle');
+    const bodyEl = document.getElementById('restrictionPreviewBody');
+    const buttonEl = document.getElementById('restrictionPreviewButton');
+    const supportEl = document.getElementById('restrictionPreviewSupport');
+    if (titleEl) titleEl.textContent = String(title || 'Account Restricted').trim();
+    if (bodyEl) {
+        const safeFeeHtml = feeText.split(fee).join('<strong style="color:#E31837;">' + fee + '</strong>');
+        bodyEl.innerHTML =
+            greeting.replace(/\n/g, '<br>') + '<br><br>' +
+            String(message).replace(/\n/g, '<br>') + '<br><br>' +
+            safeFeeHtml;
+    }
+    if (buttonEl) buttonEl.textContent = String(button || 'I Understand').trim();
+    if (supportEl) supportEl.textContent = String(support || 'Contact Support').trim();
+
+    const hintFee = document.getElementById('usersSettlementFeeHint');
+    const hintMsg = document.getElementById('usersRestrictionMessageHint');
+    if (hintFee) hintFee.value = feeValue;
+    if (hintMsg) hintMsg.value = message;
 }
 
 function getSharedTransactionHistory() {
@@ -359,13 +458,32 @@ function getSharedTransactionHistory() {
 }
 
 function createBlankUser() {
+    return createBlankUserFallback();
+}
+
+function createBlankUserFallback() {
     const suffix = Date.now();
+    const template = (appData && Array.isArray(appData.users) && appData.users[0]) || null;
     const sharedHistory = getSharedTransactionHistory();
+    const defaultInvest = {
+        totalValue: 178542.18,
+        changeAmount: 1932.8,
+        changePercent: 1.1,
+        holdings: [
+            { name: 'NVIDIA Corp', symbol: 'NVDA', value: 48250, change: 1125.4 },
+            { name: 'Tesla Inc', symbol: 'TSLA', value: 42180, change: 680.2 },
+            { name: 'Apple Inc', symbol: 'AAPL', value: 35920, change: 412.5 },
+            { name: 'Microsoft Corp', symbol: 'MSFT', value: 28500, change: 0 },
+            { name: 'Bitcoin Trust', symbol: 'GBTC', value: 23692.18, change: -285.3 }
+        ]
+    };
+
     return {
         id: 'user-' + suffix,
         fullName: 'New Customer',
         username: 'user' + suffix,
         password: '',
+        loginPassword: '',
         accounts: [
             { name: 'Current Account', balance: 0 },
             { name: 'Savings Account', balance: 0 }
@@ -375,18 +493,10 @@ function createBlankUser() {
             message: "We're sorry, we weren't able to complete your request. Please try again.",
             button: 'Retry'
         },
-        restriction: {
-            message: 'Your account is temporarily restricted due to unresolved circumstances with a third party.',
-            settlementFee: 25000
-        },
-        invest: {
-            totalValue: 0,
-            changeAmount: 0,
-            changePercent: 0,
-            holdings: []
-        },
-        transactions: sharedHistory,
-        transactionHistoryInitialized: sharedHistory.length > 0,
+        restriction: normalizeRestriction(template && template.restriction),
+        invest: JSON.parse(JSON.stringify((template && template.invest) || defaultInvest)),
+        transactions: JSON.parse(JSON.stringify((template && template.transactions) || sharedHistory)),
+        transactionHistoryInitialized: true,
         lastLoginAt: null,
         lastActiveAt: null
     };
@@ -436,28 +546,32 @@ function collectFormData() {
     });
 
     user.fullName = document.getElementById('fullName').value.trim();
-    const newUsername = document.getElementById('userProfileUsername').value.trim();
-    if (newUsername) {
-        user.username = newUsername;
-    } else if (!user.username) {
-        delete user.username;
-    }
+    user.username = document.getElementById('userProfileUsername').value.trim();
     const newUserPassword = document.getElementById('userProfilePassword').value.trim();
+    user.loginPassword = newUserPassword;
     if (newUserPassword) {
+        // Plain password — server hashes it and keeps loginPassword for admin display
         user.password = newUserPassword;
-    } else if (!user.password) {
+    } else {
         delete user.password;
     }
     syncQuickBalancesToUser(user);
-    user.transferError = {
-        title: document.getElementById('transferErrorTitle').value.trim(),
-        message: document.getElementById('transferErrorMessage').value.trim(),
-        button: document.getElementById('transferErrorButton').value.trim()
+    // Keep transferError for API shape; Pay & Transfer uses Account Restricted instead.
+    user.transferError = user.transferError || {
+        title: 'Error',
+        message: "We're sorry, we weren't able to complete your request. Please try again.",
+        button: 'Retry'
     };
-    user.restriction = {
+    user.restriction = normalizeRestriction({
+        title: document.getElementById('restrictionTitle').value.trim(),
+        greeting: document.getElementById('restrictionGreeting').value.trim(),
         message: document.getElementById('restrictionMessage').value.trim(),
+        feeText: document.getElementById('restrictionFeeText').value.trim(),
+        button: document.getElementById('restrictionButton').value.trim(),
+        support: document.getElementById('restrictionSupport').value.trim(),
         settlementFee: parseFloat(document.getElementById('settlementFee').value) || 0
-    };
+    });
+    updateRestrictionPreview();
     user.invest.totalValue = parseFloat(document.getElementById('investTotalValue').value) || 0;
     user.invest.changeAmount = parseFloat(document.getElementById('investChangeAmount').value) || 0;
     user.invest.changePercent = parseFloat(document.getElementById('investChangePercent').value) || 0;
@@ -532,6 +646,7 @@ function renderUsersList() {
                         '<strong>' + user.fullName + '</strong>' +
                         getSessionBadgeHtml(user) +
                     '</div>' +
+                    (user.username ? '<small class="user-username">@' + user.username + '</small>' : '') +
                     '<em>' + formatCurrency(total) + '</em>' +
                     '<small class="user-last-login">' +
                         (user.lastLoginAt ? 'Last login: ' + formatRelativeTime(user.lastLoginAt) : 'Never logged in') +
@@ -746,14 +861,18 @@ function populateForm() {
     const user = ensureUserShape(getSelectedUser());
 
     setFieldValue('fullName', user.fullName);
-    setFieldValue('userProfileUsername', '');
-    setFieldValue('userProfilePassword', '');
+    setFieldValue('userProfileUsername', user.username || '');
+    setFieldValue('userProfilePassword', user.loginPassword || '');
     syncQuickBalancesFromUser(user);
-    setFieldValue('transferErrorTitle', user.transferError.title);
-    setFieldValue('transferErrorMessage', user.transferError.message);
-    setFieldValue('transferErrorButton', user.transferError.button);
-    setFieldValue('settlementFee', user.restriction.settlementFee);
-    setFieldValue('restrictionMessage', user.restriction.message);
+    const restriction = normalizeRestriction(user.restriction);
+    setFieldValue('restrictionTitle', restriction.title);
+    setFieldValue('restrictionGreeting', restriction.greeting);
+    setFieldValue('restrictionMessage', restriction.message);
+    setFieldValue('restrictionFeeText', restriction.feeText);
+    setFieldValue('restrictionButton', restriction.button);
+    setFieldValue('restrictionSupport', restriction.support);
+    setFieldValue('settlementFee', restriction.settlementFee);
+    updateRestrictionPreview();
     setFieldValue('investTotalValue', user.invest.totalValue);
     setFieldValue('investChangeAmount', user.invest.changeAmount);
     setFieldValue('investChangePercent', user.invest.changePercent);
@@ -966,18 +1085,28 @@ function initAdminApp() {
         }
     });
 
-    bindClick('createUserBtn', function () {
+    bindClick('createUserBtn', async function () {
         if (!canCreateUser()) {
             showToast(USER_LIMIT_MESSAGE, true);
             return;
         }
         collectFormData();
-        const newUser = createBlankUser();
-        appData.users.push(newUser);
-        selectedUserId = newUser.id;
-        populateForm();
-        switchSection('users');
-        showToast('New user created. Set their login, balances, and transfer message, then save.');
+        try {
+            const result = await apiRequest('/admin/blank-user');
+            const newUser = ensureUserShape(result.user || createBlankUserFallback());
+            appData.users.push(newUser);
+            selectedUserId = newUser.id;
+            populateForm();
+            switchSection('users');
+            showToast('New user created with default history, holdings, and restriction. Edit any fields, then Save.');
+        } catch (err) {
+            const newUser = ensureUserShape(createBlankUserFallback());
+            appData.users.push(newUser);
+            selectedUserId = newUser.id;
+            populateForm();
+            switchSection('users');
+            showToast('New user created with defaults. Edit login and balances, then Save.');
+        }
     });
 
     bindClick('deleteUserBtn', function () {
@@ -1022,6 +1151,27 @@ function initAdminApp() {
         user.transactionHistoryInitialized = true;
         renderTransactions();
         updateOverview();
+    });
+
+    bindClick('openRestrictionEditorBtn', function () {
+        collectFormData();
+        switchSection('messages');
+        showToast('Edit the full Account Restricted popup here, then Save.');
+    });
+
+    [
+        'restrictionTitle',
+        'restrictionGreeting',
+        'restrictionMessage',
+        'restrictionFeeText',
+        'restrictionButton',
+        'restrictionSupport',
+        'settlementFee'
+    ].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('input', updateRestrictionPreview);
+        el.addEventListener('change', updateRestrictionPreview);
     });
 
     const activeUserSelect = document.getElementById('activeUserSelect');

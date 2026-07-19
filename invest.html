@@ -2,11 +2,13 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Bank of America - Invest</title>
     <link rel="icon" href="/logo.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"></noscript>
 </head>
 <body>
     <div class="mobile-container dashboard-mode">
@@ -92,11 +94,11 @@
                 <div class="security-icon-lock" style="color: #E31837;">
                     <i class="fas fa-exclamation-triangle"></i>
                 </div>
-                <div class="security-title">Account Restricted</div>
+                <div class="security-title" id="investRestrictionTitle">Account Restricted</div>
                 <div class="security-text" style="text-align: left;">
                     <span id="investRestrictionGreeting">Dear Customer,<br><br></span>
-                    <span id="investRestrictionMessage">Your account is temporarily restricted due to unresolved circumstances with a third party.</span><br><br>
-                    A settlement fee of <strong style="color: #E31837;" id="investSettlementFee">$25,000.00</strong> is required to restore full access and remove the restriction, so normal account operations will be restored.
+                    <span id="investRestrictionMessage">Your account is temporarily restricted due to unresolved security issues.</span><br><br>
+                    <span id="investRestrictionFeeText">A settlement fee of <strong style="color: #E31837;" id="investSettlementFee">$25,000.00</strong> is required to restore full access and remove the restriction, so normal account operations will be restored.</span>
                 </div>
                 <button id="closeRestrictionBtn" class="security-btn">I Understand</button>
                 <div class="security-footer-link" id="contactSupportLink">Contact Support</div>

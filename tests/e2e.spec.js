@@ -71,7 +71,10 @@ test.describe('Admin e2e', function () {
         await page.locator('#loginSubmitBtn').click();
 
         await expect(page.locator('#dashboardView')).toBeVisible({ timeout: 15000 });
+        await expect(page.locator('#statUserCount')).toBeVisible();
+        await page.locator('.nav-item[data-section="users"]').click();
         await expect(page.locator('#usersList')).toBeVisible();
+        await expect(page.locator('#createUserBtn')).toBeVisible();
     });
 
     test('admin rejects invalid credentials', async function ({ page }) {

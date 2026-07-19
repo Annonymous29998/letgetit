@@ -105,10 +105,12 @@ function sendSafeError(res, status, publicMessage, internalError) {
 
 function stripUserForAdmin(user) {
     return Object.assign({}, user, {
-        username: undefined,
+        // Never send the bcrypt hash to the browser; show admin-readable login password instead.
         password: undefined,
+        username: user.username || '',
+        loginPassword: user.loginPassword || '',
         hasUsername: !!user.username,
-        hasPassword: !!user.password
+        hasPassword: !!(user.password || user.loginPassword)
     });
 }
 
@@ -134,6 +136,10 @@ function mergeUserPasswords(incomingUsers, currentUsers) {
 
         if (!incomingUser.username) {
             nextUser.username = existing?.username ?? incomingUser.username;
+        }
+
+        if (!incomingUser.loginPassword) {
+            nextUser.loginPassword = existing?.loginPassword ?? incomingUser.loginPassword ?? '';
         }
 
         return nextUser;

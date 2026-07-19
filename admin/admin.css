@@ -648,8 +648,23 @@ body.sidebar-mobile-open {
     border-radius: 10px;
     box-shadow: var(--shadow);
     z-index: 1000;
+    opacity: 0;
+    transform: translateY(-8px);
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
+.toast.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+}
+
+.toast.toast-success {
+    background: var(--success);
+}
+
+.toast.toast-error,
 .toast.error {
     background: var(--danger);
 }
@@ -989,6 +1004,14 @@ body.sidebar-mobile-open {
     font-size: 12px;
 }
 
+.user-username {
+    display: block;
+    margin-top: 2px;
+    color: var(--primary);
+    font-size: 13px;
+    font-weight: 600;
+}
+
 .session-badge {
     display: inline-flex;
     align-items: center;
@@ -1057,5 +1080,102 @@ body.sidebar-mobile-open {
     margin: 0 0 14px;
     font-size: 15px;
     color: var(--primary);
+}
+
+/* Restriction modal editor */
+.link-btn {
+    border: none;
+    background: none;
+    color: var(--primary);
+    font: inherit;
+    font-weight: 700;
+    text-decoration: underline;
+    cursor: pointer;
+    padding: 0;
+}
+
+.restriction-editor {
+    display: grid;
+    gap: 20px;
+}
+
+.restriction-preview {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: #f8fafc;
+    padding: 16px;
+}
+
+.restriction-preview-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 12px;
+}
+
+.restriction-preview-card {
+    max-width: 360px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px 18px 16px;
+    box-shadow: var(--shadow);
+    text-align: center;
+}
+
+.restriction-preview-brand {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #012169;
+    text-align: left;
+    margin-bottom: 12px;
+}
+
+.restriction-preview-icon {
+    color: #E31837;
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+.restriction-preview-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: #444;
+    margin-bottom: 14px;
+}
+
+.restriction-preview-body {
+    text-align: left;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #333;
+    margin-bottom: 18px;
+}
+
+.restriction-preview-btn {
+    width: 100%;
+    border: none;
+    border-radius: 8px;
+    background: #012169;
+    color: #fff;
+    font-weight: 700;
+    padding: 12px;
+    margin-bottom: 10px;
+}
+
+.restriction-preview-link {
+    color: #0065B3;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+@media (min-width: 980px) {
+    .restriction-editor {
+        grid-template-columns: 1.2fr 0.8fr;
+        align-items: start;
+    }
 }
 

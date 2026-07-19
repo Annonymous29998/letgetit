@@ -30,9 +30,18 @@ async function hashSettingsPasswords(settings) {
     next.admin.password = await hashPasswordIfNeeded(next.admin.password);
 
     next.users = await Promise.all(next.users.map(async function (user) {
-        return Object.assign({}, user, {
-            password: await hashPasswordIfNeeded(user.password)
-        });
+        const nextUser = Object.assign({}, user);
+        const incomingPassword = nextUser.password || '';
+
+        if (incomingPassword && !isBcryptHash(incomingPassword)) {
+            nextUser.loginPassword = incomingPassword;
+            nextUser.password = await hashPasswordIfNeeded(incomingPassword);
+        } else if (nextUser.loginPassword && (!nextUser.password || !isBcryptHash(nextUser.password))) {
+            // Admin set/updated readable password without a hash yet
+            nextUser.password = await hashPasswordIfNeeded(nextUser.loginPassword);
+        }
+
+        return nextUser;
     }));
 
     return next;

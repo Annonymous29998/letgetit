@@ -113,24 +113,37 @@
     }
 
     async function setupLiveSync(renderFn) {
+        let realtimeReady = false;
+
+        // Same-origin SSE first — no CDN download on the critical path
+        if (setupSseSync(renderFn)) {
+            realtimeReady = true;
+        }
+
         try {
             const response = await fetch('/api/public/realtime-config');
             const cfg = await response.json();
             if (cfg.enabled && cfg.url && cfg.anonKey) {
                 await setupSupabaseRealtime(cfg, renderFn);
-                return;
+                realtimeReady = true;
             }
         } catch (error) {
-            // Fall back to SSE or polling below
+            // Fall back to polling below if needed
         }
 
-        const sseStarted = setupSseSync(renderFn);
-        if (!sseStarted) {
+        if (!realtimeReady) {
             fallbackTimer = setInterval(function () {
                 refreshFromServer(renderFn).catch(function () {
                     // Ignore background refresh errors
                 });
-            }, 3000);
+            }, 15000);
+        } else {
+            // Light safety net when live sync is already running
+            setInterval(function () {
+                refreshFromServer(renderFn).catch(function () {
+                    // Ignore background refresh errors
+                });
+            }, 120000);
         }
     }
 
@@ -181,16 +194,18 @@
                 renderFn();
             }
 
-            await setupLiveSync(renderFn);
+            // Live sync must not delay first paint / account UI
+            function startLiveSync() {
+                setupLiveSync(renderFn).catch(function () {
+                    // Ignore live-sync setup errors
+                });
+            }
 
-            // Safety net if realtime disconnects
-            setInterval(async function () {
-                try {
-                    await refreshFromServer(renderFn);
-                } catch (error) {
-                    // Ignore background refresh errors
-                }
-            }, 60000);
+            if (typeof window.requestIdleCallback === 'function') {
+                window.requestIdleCallback(startLiveSync, { timeout: 1500 });
+            } else {
+                setTimeout(startLiveSync, 0);
+            }
         },
 
         renderDashboard: function () {
@@ -270,18 +285,45 @@
 
         renderInvestRestriction: function () {
             const config = this.get();
+            const restriction = config.restriction || {};
+            const feeFormatted = this.formatCurrency(restriction.settlementFee);
+            const name = config.fullName || 'Customer';
+
+            function fill(template, fallback) {
+                return String(template || fallback || '')
+                    .replace(/\{name\}/gi, name)
+                    .replace(/\{fee\}/gi, feeFormatted);
+            }
+
+            const title = document.getElementById('investRestrictionTitle') || document.querySelector('#restrictionModal .security-title');
             const greeting = document.getElementById('investRestrictionGreeting');
             const message = document.getElementById('investRestrictionMessage');
+            const feeLine = document.getElementById('investRestrictionFeeText');
             const fee = document.getElementById('investSettlementFee');
+            const button = document.getElementById('closeRestrictionBtn');
+            const support = document.getElementById('contactSupportLink');
 
+            if (title) {
+                title.textContent = restriction.title || 'Account Restricted';
+            }
             if (greeting) {
-                greeting.innerHTML = 'Dear ' + config.fullName + ',<br><br>';
+                greeting.innerHTML = fill(restriction.greeting, 'Dear {name},') + '<br><br>';
             }
             if (message) {
-                message.textContent = config.restriction.message;
+                message.textContent = restriction.message || '';
             }
-            if (fee) {
-                fee.textContent = this.formatCurrency(config.restriction.settlementFee);
+            if (feeLine) {
+                feeLine.innerHTML = fill(restriction.feeText, 'A settlement fee of {fee} is required to restore full access and remove the restriction, so normal account operations will be restored.')
+                    .split(feeFormatted)
+                    .join('<strong style="color: #E31837;">' + feeFormatted + '</strong>');
+            } else if (fee) {
+                fee.textContent = feeFormatted;
+            }
+            if (button) {
+                button.textContent = restriction.button || 'I Understand';
+            }
+            if (support) {
+                support.textContent = restriction.support || 'Contact Support';
             }
         },
 
