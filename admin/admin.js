@@ -309,18 +309,8 @@ function canCreateUser() {
 function updateUserLimitUI() {
     const max = userLimits.maxUsers;
     const count = appData ? appData.users.length : 0;
-    const limitLabel = document.getElementById('userLimitLabel');
     const createBtn = document.getElementById('createUserBtn');
-    const statUserCount = document.getElementById('statUserCount');
 
-    if (limitLabel) {
-        limitLabel.textContent = max == null
-            ? count + ' users (unlimited)'
-            : count + ' of ' + max + ' users used';
-    }
-    if (statUserCount) {
-        statUserCount.textContent = max == null ? String(count) : count + ' / ' + max;
-    }
     if (createBtn) {
         const blocked = max != null && count >= max;
         createBtn.disabled = blocked;
