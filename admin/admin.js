@@ -324,7 +324,6 @@ function updateUserLimitUI() {
     if (createBtn) {
         const blocked = max != null && count >= max;
         createBtn.disabled = blocked;
-        createBtn.title = blocked ? USER_LIMIT_MESSAGE : '';
     }
 
     const deleteBtn = document.getElementById('deleteUserBtn');
