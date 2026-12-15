@@ -5,18 +5,39 @@
     font-family: 'Arial', sans-serif;
 }
 
+html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    touch-action: manipulation;
+}
+
 body {
     background-color: #f2f2f2;
     display: flex;
     justify-content: center;
     align-items: center;
     min-height: 100vh;
+    min-height: 100dvh;
+}
+
+input[type="text"],
+input[type="password"],
+input[type="email"],
+input[type="number"],
+input[type="search"],
+input[type="tel"],
+input[type="date"],
+input[type="url"],
+textarea,
+select {
+    font-size: 16px;
 }
 
 .mobile-container {
     width: 100%;
     max-width: 414px;
     height: 100vh;
+    height: 100dvh;
     background-color: white;
     position: relative;
     overflow: hidden;
@@ -703,6 +724,644 @@ h1 {
     font-size: 10px;
 }
 
+.inbox-overlay {
+    display: none;
+    position: absolute;
+    inset: 0;
+    z-index: 200;
+    background: #f4f4f4;
+    align-items: stretch;
+    justify-content: center;
+}
+
+.inbox-overlay.is-open {
+    display: flex;
+}
+
+.inbox-sheet {
+    width: 100%;
+    height: 100%;
+    background: #f4f4f4;
+    display: flex;
+    flex-direction: column;
+}
+
+.inbox-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: calc(14px + env(safe-area-inset-top, 0px)) 12px 12px;
+    background: #fff;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.inbox-header h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    color: #012169;
+    text-align: center;
+    flex: 1;
+}
+
+.inbox-close {
+    border: none;
+    background: transparent;
+    color: #0065B3;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 8px 4px;
+    min-width: 58px;
+    text-align: left;
+}
+
+.inbox-header-spacer {
+    min-width: 58px;
+}
+
+.inbox-tabs {
+    display: flex;
+    background: #fff;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.inbox-tab {
+    flex: 1;
+    border: none;
+    background: transparent;
+    padding: 12px 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #666;
+    cursor: pointer;
+}
+
+.inbox-tab.is-active {
+    color: #e31837;
+    box-shadow: inset 0 -3px 0 #e31837;
+}
+
+.inbox-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px 16px 24px;
+}
+
+.inbox-intro {
+    margin: 0 0 12px;
+    font-size: 12px;
+    line-height: 1.45;
+    color: #666;
+}
+
+.inbox-row {
+    display: block;
+    width: 100%;
+    text-align: left;
+    border: none;
+    background: #fff;
+    border-radius: 8px;
+    padding: 14px;
+    margin-bottom: 10px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    cursor: pointer;
+}
+
+.inbox-row strong {
+    display: block;
+    font-size: 15px;
+    color: #222;
+    margin: 6px 0 4px;
+}
+
+.inbox-row-top,
+.inbox-detail .inbox-date {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.inbox-tag {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: #0065B3;
+}
+
+.inbox-date {
+    font-size: 11px;
+    color: #888;
+}
+
+.inbox-preview {
+    display: block;
+    font-size: 13px;
+    color: #555;
+    line-height: 1.4;
+}
+
+.inbox-back {
+    border: none;
+    background: transparent;
+    color: #0065B3;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 0 0 12px;
+}
+
+.inbox-detail {
+    background: #fff;
+    border-radius: 8px;
+    padding: 16px;
+}
+
+.inbox-detail h3 {
+    margin: 8px 0 4px;
+    font-size: 18px;
+    color: #012169;
+}
+
+.inbox-copy {
+    margin: 12px 0 0;
+    font-size: 14px;
+    line-height: 1.55;
+    color: #333;
+}
+
+body.inbox-open {
+    overflow: hidden;
+}
+
+.products-overlay {
+    display: none;
+    position: absolute;
+    inset: 0;
+    z-index: 200;
+    background: #f4f4f4;
+    align-items: stretch;
+    justify-content: center;
+}
+
+.products-overlay.is-open {
+    display: flex;
+}
+
+.products-sheet {
+    width: 100%;
+    height: 100%;
+    background: #f4f4f4;
+    display: flex;
+    flex-direction: column;
+}
+
+.products-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: calc(14px + env(safe-area-inset-top, 0px)) 12px 12px;
+    background: #fff;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.products-header h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    color: #012169;
+    text-align: center;
+    flex: 1;
+}
+
+.products-close {
+    border: none;
+    background: transparent;
+    color: #0065B3;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 8px 4px;
+    min-width: 58px;
+    text-align: left;
+}
+
+.products-header-spacer {
+    min-width: 58px;
+}
+
+.products-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px 16px 24px;
+}
+
+.products-intro {
+    margin: 0 0 12px;
+    font-size: 12px;
+    line-height: 1.45;
+    color: #666;
+}
+
+.products-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    text-align: left;
+    border: none;
+    background: #fff;
+    border-radius: 8px;
+    padding: 14px;
+    margin-bottom: 10px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    cursor: pointer;
+}
+
+.products-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 20px;
+    background: #eef3f6;
+    color: #012169;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.products-icon.large {
+    width: 52px;
+    height: 52px;
+    border-radius: 26px;
+    font-size: 20px;
+    margin-bottom: 10px;
+}
+
+.products-row-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.products-row-text strong {
+    display: block;
+    font-size: 15px;
+    color: #222;
+    margin-bottom: 3px;
+}
+
+.products-row-text span {
+    display: block;
+    font-size: 12px;
+    color: #666;
+    line-height: 1.35;
+}
+
+.products-chevron {
+    color: #999;
+    font-size: 12px;
+}
+
+.products-back {
+    border: none;
+    background: transparent;
+    color: #0065B3;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 0 0 12px;
+}
+
+.products-detail {
+    background: #fff;
+    border-radius: 8px;
+    padding: 18px 16px;
+}
+
+.products-detail h3 {
+    margin: 0 0 4px;
+    font-size: 18px;
+    color: #012169;
+}
+
+.products-kicker {
+    margin: 0 0 12px;
+    font-size: 13px;
+    color: #666;
+}
+
+.products-copy {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.55;
+    color: #333;
+}
+
+body.products-open {
+    overflow: hidden;
+}
+
+.dash-extra-overlay {
+    display: none;
+    position: absolute;
+    inset: 0;
+    z-index: 200;
+    background: #f4f4f4;
+    overflow: hidden;
+}
+
+.dash-extra-overlay.is-open {
+    display: flex;
+}
+
+.dash-extra-sheet {
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    background: #f4f4f4;
+}
+
+.dash-extra-header {
+    display: flex;
+    align-items: center;
+    padding: calc(14px + env(safe-area-inset-top, 0px)) 12px 12px;
+    background: #fff;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.dash-extra-header h2 {
+    margin: 0;
+    flex: 1;
+    text-align: center;
+    font-size: 17px;
+    color: #012169;
+}
+
+.dash-extra-close {
+    border: none;
+    background: transparent;
+    color: #0065B3;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    min-width: 58px;
+    text-align: left;
+}
+
+.dash-extra-spacer {
+    min-width: 58px;
+}
+
+.dash-extra-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 14px 16px 20px;
+    display: flex;
+    flex-direction: column;
+}
+
+.dash-extra-intro {
+    margin: 0 0 12px;
+    font-size: 13px;
+    line-height: 1.45;
+    color: #666;
+}
+
+.dash-extra-card {
+    background: #fff;
+    border-radius: 8px;
+    padding: 14px;
+    margin-bottom: 10px;
+}
+
+.dash-extra-card h3 {
+    margin: 0 0 6px;
+    font-size: 15px;
+    color: #012169;
+}
+
+.dash-extra-card p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.45;
+    color: #444;
+}
+
+.dash-extra-link,
+.erica-form button {
+    margin-top: 10px;
+    border: none;
+    background: #0065B3;
+    color: #fff;
+    font-weight: 700;
+    font-size: 13px;
+    border-radius: 8px;
+    padding: 10px 14px;
+    cursor: pointer;
+}
+
+.erica-thread {
+    flex: 1;
+    overflow-y: auto;
+    min-height: 180px;
+    margin-bottom: 10px;
+}
+
+.erica-bubble {
+    max-width: 85%;
+    padding: 10px 12px;
+    border-radius: 12px;
+    font-size: 13px;
+    line-height: 1.45;
+    margin-bottom: 8px;
+}
+
+.erica-bubble.erica {
+    background: #fff;
+    color: #222;
+    border-bottom-left-radius: 4px;
+}
+
+.erica-bubble.you {
+    background: #012169;
+    color: #fff;
+    margin-left: auto;
+    border-bottom-right-radius: 4px;
+}
+
+.erica-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.erica-chip {
+    border: 1px solid #c5d4de;
+    background: #fff;
+    color: #0065B3;
+    border-radius: 16px;
+    padding: 8px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.erica-form {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+    position: sticky;
+    bottom: 0;
+    background: #f4f4f4;
+    padding: 8px 0 calc(8px + env(safe-area-inset-bottom, 0px));
+}
+
+.erica-form input {
+    flex: 1;
+    min-width: 0;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 16px;
+    line-height: 1.25;
+    transform: none;
+}
+
+.erica-form button {
+    margin-top: 0;
+}
+
+body.dash-extra-open {
+    overflow: hidden;
+}
+
+.boa-menu-overlay {
+    display: none;
+    position: absolute;
+    inset: 0;
+    z-index: 210;
+    background: rgba(0, 0, 0, 0.4);
+}
+
+.boa-menu-overlay.is-open {
+    display: block;
+}
+
+.boa-menu-drawer {
+    width: 86%;
+    max-width: 340px;
+    height: 100%;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 4px 0 18px rgba(0, 0, 0, 0.12);
+}
+
+.boa-menu-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: calc(18px + env(safe-area-inset-top, 0px)) 16px 16px;
+    background: #012169;
+    color: #fff;
+}
+
+.boa-menu-kicker {
+    margin: 0 0 4px;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    opacity: 0.8;
+}
+
+.boa-menu-header h2 {
+    margin: 0;
+    font-size: 18px;
+}
+
+.boa-menu-close {
+    border: none;
+    background: transparent;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.boa-menu-list,
+.boa-menu-panel {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 0 20px;
+}
+
+.boa-menu-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    border: none;
+    background: transparent;
+    text-align: left;
+    padding: 13px 18px;
+    font-size: 15px;
+    color: #222;
+    cursor: pointer;
+}
+
+.boa-menu-link i {
+    width: 20px;
+    color: #012169;
+}
+
+.boa-menu-link.danger {
+    color: #e31837;
+    margin-top: 8px;
+    border-top: 1px solid #eee;
+}
+
+.boa-menu-link.danger i {
+    color: #e31837;
+}
+
+.boa-menu-back {
+    border: none;
+    background: transparent;
+    color: #0065B3;
+    font-weight: 600;
+    font-size: 14px;
+    padding: 8px 18px 12px;
+    cursor: pointer;
+}
+
+.boa-menu-card {
+    margin: 0 16px;
+    background: #f4f4f4;
+    border-radius: 8px;
+    padding: 14px;
+}
+
+.boa-menu-card p {
+    margin: 0 0 10px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #333;
+}
+
+.boa-menu-card p:last-child {
+    margin-bottom: 0;
+}
+
+body.boa-menu-open {
+    overflow: hidden;
+}
+
 /* Tabs */
 .tabs {
     display: flex;
@@ -725,6 +1384,45 @@ h1 {
 .tab.active {
     color: #E31837;
     border-bottom: 3px solid #E31837;
+}
+
+.home-panel[hidden] {
+    display: none !important;
+}
+
+.snapshot-card {
+    margin-top: 16px;
+    padding: 18px;
+}
+
+.snapshot-label {
+    margin: 0;
+    font-size: 12px;
+    color: #666;
+}
+
+.snapshot-card h2 {
+    margin: 6px 0 4px;
+    font-size: 26px;
+    color: #222;
+}
+
+.snapshot-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.snapshot-btn {
+    flex: 1;
+    border: none;
+    background: #eef3f6;
+    color: #00295F;
+    font-weight: 700;
+    font-size: 12px;
+    border-radius: 20px;
+    padding: 10px 8px;
+    cursor: pointer;
 }
 
 /* Search Bar */
@@ -770,6 +1468,7 @@ h1 {
     font-weight: bold;
     font-size: 12px;
     position: relative;
+    cursor: pointer;
 }
 
 .notification-badge {
@@ -822,8 +1521,8 @@ h1 {
 
 .gold-member {
     font-size: 13px;
-    color: #666;
-    font-weight: 400;
+    color: #8a6d3b;
+    font-weight: 600;
 }
 
 .row-content h3 {
@@ -862,21 +1561,58 @@ h1 {
 /* Accounts Section */
 .accounts-section {
     background-color: white;
-    border-radius: 12px;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-    margin-bottom: 20px;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    margin-bottom: 16px;
     overflow: hidden;
 }
 
+.accounts-hello {
+    margin: 0 0 16px;
+}
+.accounts-hello h1 {
+    font-size: 26px;
+    font-weight: 300;
+    color: #012169;
+    margin: 0 0 4px;
+}
+.accounts-shortcuts {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+}
+.accounts-chip {
+    border: none;
+    background: #e8eef4;
+    color: #012169;
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 16px;
+    padding: 8px 12px;
+    cursor: pointer;
+}
 .accounts-header {
-    background-color: #b9122c; /* Darker Red */
-    padding: 15px 20px;
+    background-color: #E31837;
+    padding: 12px 16px;
     color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+}
+.accounts-header-total {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.accounts-header.merrill {
+    background-color: #012169;
 }
 
 .accounts-header h2 {
-    font-size: 18px;
+    font-size: 16px;
     font-weight: 600;
+    letter-spacing: 0.01em;
 }
 
 .account-list {
@@ -886,31 +1622,229 @@ h1 {
 .account-item {
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    padding: 20px;
+    align-items: flex-start;
+    padding: 16px;
+    gap: 12px;
+    border-bottom: 1px solid #eee;
+    cursor: pointer;
+}
+
+.account-item:last-child {
+    border-bottom: none;
 }
 
 .account-name {
-    font-size: 14px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #012169;
+    margin: 0 0 4px;
+}
+
+.account-mask {
+    margin: 0 0 10px;
+    font-size: 12px;
+    color: #777;
+}
+
+.account-balance-label {
+    margin: 0 0 2px;
+    font-size: 11px;
     color: #666;
-    margin-bottom: 5px;
 }
 
 .account-balance {
-    font-size: 24px;
-    font-weight: bold;
-    color: #333;
+    font-size: 26px;
+    font-weight: 300;
+    color: #222;
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.account-balance.quote-flash-up,
+.invest-total-amount.quote-flash-up {
+    color: #008a00;
+    transition: color 0.7s ease;
+}
+
+.account-balance.quote-flash-down,
+.invest-total-amount.quote-flash-down {
+    color: #e31837;
+    transition: color 0.7s ease;
+}
+
+.account-day-change {
+    margin: 4px 0 0;
+    font-size: 12px;
+    font-weight: 700;
+    color: #008a00;
+}
+
+.account-day-change.negative {
+    color: #e31837;
 }
 
 .view-btn {
-    background-color: #eef3f6;
-    color: #00295F;
+    background-color: #e8eef4;
+    color: #012169;
     border: none;
-    padding: 8px 16px;
-    border-radius: 20px;
-    font-weight: bold;
-    font-size: 12px;
+    padding: 8px 14px;
+    border-radius: 16px;
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 0.04em;
     cursor: pointer;
+    flex-shrink: 0;
+}
+
+.accounts-tools {
+    background: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 20px;
+}
+
+.accounts-tool {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px;
+    border: none;
+    border-bottom: 1px solid #eee;
+    background: #fff;
+    color: #0065B3;
+    font-size: 15px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+}
+
+.accounts-tool:last-child {
+    border-bottom: none;
+}
+
+.accounts-tool i {
+    color: #99a;
+    font-size: 12px;
+}
+
+.account-detail-overlay {
+    display: none;
+    position: absolute;
+    inset: 0;
+    z-index: 190;
+    background: #f4f4f4;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.account-detail-overlay.is-open {
+    display: flex;
+}
+
+.account-detail-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: calc(14px + env(safe-area-inset-top, 0px)) 12px 12px;
+    background: #fff;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.account-detail-back {
+    border: none;
+    background: transparent;
+    color: #0065B3;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 8px 4px;
+    white-space: nowrap;
+}
+
+.account-detail-header h2 {
+    margin: 0;
+    flex: 1;
+    text-align: center;
+    font-size: 16px;
+    color: #012169;
+    padding-right: 72px;
+}
+
+.account-detail-hero {
+    background: #fff;
+    padding: 18px 20px 16px;
+    border-bottom: 1px solid #eee;
+}
+
+.account-detail-label {
+    margin: 0;
+    font-size: 12px;
+    color: #666;
+}
+
+.account-detail-balance {
+    margin: 6px 0 8px;
+    font-size: 28px;
+    font-weight: 700;
+    color: #222;
+}
+
+.account-detail-number {
+    margin: 0;
+    font-size: 13px;
+    color: #666;
+}
+
+.account-detail-actions {
+    display: flex;
+    gap: 8px;
+    padding: 14px 12px;
+    background: #fff;
+    margin-bottom: 8px;
+}
+
+.account-detail-action {
+    flex: 1;
+    border: 1px solid #d9e3ea;
+    background: #eef3f6;
+    color: #00295F;
+    border-radius: 10px;
+    padding: 12px 6px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.account-detail-action i {
+    display: block;
+    font-size: 16px;
+    margin-bottom: 6px;
+}
+
+.account-detail-activity {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 16px 24px;
+}
+
+.account-detail-activity h3 {
+    margin: 0 0 10px;
+    font-size: 16px;
+    color: #222;
+}
+
+.account-detail-empty {
+    margin: 0;
+    padding: 16px;
+    background: #fff;
+    border-radius: 8px;
+    color: #666;
+    font-size: 14px;
+}
+
+body.account-detail-open {
+    overflow: hidden;
 }
 
 .divider.full-width {
@@ -1005,11 +1939,11 @@ h1 {
 
 /* Pay & Transfer Styles */
 .page-title {
-    font-size: 22px;
-    font-weight: bold;
-    color: #333;
-    margin-bottom: 25px;
-    text-align: center;
+    font-size: 26px;
+    font-weight: 300;
+    color: #012169;
+    margin-bottom: 18px;
+    text-align: left;
 }
 
 .pay-options-grid {
@@ -1022,14 +1956,15 @@ h1 {
 .pay-option-card {
     background-color: white;
     border-radius: 12px;
-    padding: 20px;
+    padding: 18px 12px 16px;
     display: flex;
     flex-direction: column;
     align-items: center;
     text-align: center;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
     cursor: pointer;
     transition: transform 0.1s;
+    min-height: 132px;
 }
 
 .pay-option-card:active {
@@ -1052,8 +1987,58 @@ h1 {
 }
 
 .pay-icon-container.blue-bg {
-    background-color: #0065B3; /* BofA Blue */
+    background-color: #0065B3;
     color: white;
+}
+.pay-icon-container.red-bg {
+    background-color: #E31837;
+    color: white;
+}
+.pay-icon-container.gray-bg {
+    background-color: #012169;
+    color: white;
+}
+.recent-transactions-section {
+    background: #fff;
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 20px;
+}
+.recent-transactions-section h3 {
+    margin: 0 0 12px;
+    font-size: 16px;
+    color: #012169;
+}
+.zelle-hub-actions {
+    display: flex;
+    gap: 10px;
+    margin: 16px 0;
+}
+.zelle-hub-btn {
+    flex: 1;
+    border: 1px solid #d9e3ea;
+    background: #fff;
+    border-radius: 10px;
+    padding: 14px 8px;
+    color: #012169;
+    font-weight: 700;
+    font-size: 12px;
+    cursor: pointer;
+}
+.zelle-hub-btn i {
+    display: block;
+    font-size: 18px;
+    margin-bottom: 6px;
+    color: #6d1ed4;
+}
+.deposit-endorse {
+    background: #fff;
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 13px;
+    line-height: 1.45;
+    color: #333;
+    margin-bottom: 16px;
 }
 
 .pay-icon-container i {
@@ -1100,7 +2085,7 @@ h1 {
 
 /* Deposit Checks Styles */
 .deposit-container {
-    padding: 10px 0;
+    padding: 10px 0 24px;
 }
 
 .check-photos-section {
@@ -1315,6 +2300,7 @@ h1 {
 
 .deposit-btn {
     margin-top: 10px;
+    margin-bottom: 8px;
     background-color: #0065B3; /* Blue for deposit action usually */
 }
 
@@ -1406,6 +2392,22 @@ h1 {
     color: #e31837; /* Bank of America Red */
 }
 
+.transaction-status {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin: 4px 0 0;
+}
+
+.transaction-status.pending {
+    color: #c47b00;
+}
+
+.transaction-status.cancelled {
+    color: #e31837;
+}
+
 .transaction-date .year {
     font-size: 10px;
     color: #999;
@@ -1414,14 +2416,37 @@ h1 {
 
 
 /* Invest Page Styles */
+.invest-page {
+    padding-top: 16px;
+}
+.invest-page-title {
+    margin: 4px 0 4px;
+    font-size: 26px;
+    font-weight: 300;
+    color: #012169;
+}
+.invest-brand {
+    margin: 0 0 8px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #012169;
+}
 .invest-summary {
     background-color: white;
-    padding: 20px;
-    margin-bottom: 20px;
+    padding: 18px 20px 16px;
+    margin: 0 -20px 16px;
     border-bottom: 1px solid #e0e0e0;
 }
+.invest-account-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: #012169;
+    margin-bottom: 10px;
+}
 .invest-total-label {
-    font-size: 14px;
+    font-size: 12px;
     color: #555;
     margin-bottom: 5px;
 }
@@ -1430,52 +2455,147 @@ h1 {
     font-weight: 300;
     color: #333;
     margin-bottom: 5px;
+    font-variant-numeric: tabular-nums;
 }
 .invest-change {
     font-size: 14px;
-    color: #008a00; /* Green */
+    color: #008a00;
     font-weight: bold;
+}
+.invest-change.negative {
+    color: #e31837;
+}
+.invest-account-meta {
+    margin-top: 8px;
+    font-size: 12px;
+    color: #666;
 }
 .invest-actions {
     display: flex;
     justify-content: space-between;
-    padding: 0 15px 20px 15px;
-    background-color: #f4f4f4;
+    gap: 8px;
+    padding: 0 0 16px;
+    background-color: transparent;
 }
 .invest-btn {
     flex: 1;
     background-color: white;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-    padding: 10px;
-    margin: 0 5px;
+    border: 1px solid #d9e3ea;
+    border-radius: 10px;
+    padding: 12px 4px;
+    margin: 0;
     text-align: center;
-    font-weight: bold;
-    color: #0065B3;
+    font-weight: 700;
+    font-size: 11px;
+    color: #00295F;
     cursor: pointer;
+}
+.invest-btn i {
+    display: block;
+    font-size: 16px;
+    margin-bottom: 6px;
+    color: #012169;
 }
 .invest-btn:first-child { margin-left: 0; }
 .invest-btn:last-child { margin-right: 0; }
+.market-list {
+    background: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 16px;
+}
+.market-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    border-bottom: 1px solid #eee;
+    font-size: 14px;
+    background: #fff;
+}
+.market-row:last-child {
+    border-bottom: none;
+}
+.market-row .up { color: #008a00; font-weight: 700; }
+.market-row .down { color: #e31837; font-weight: 700; }
+.invest-disclaimer {
+    font-size: 11px;
+    line-height: 1.45;
+    color: #888;
+    margin: 0 0 20px;
+}
+.invest-info-overlay {
+    display: none;
+    position: absolute;
+    inset: 0;
+    z-index: 190;
+    background: #f4f4f4;
+}
+.invest-info-overlay.is-open {
+    display: flex;
+}
+.invest-info-overlay[hidden] {
+    display: none !important;
+}
+.invest-info-sheet {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+}
+.invest-info-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: calc(14px + env(safe-area-inset-top, 0px)) 12px 12px;
+    background: #fff;
+    border-bottom: 1px solid #eee;
+}
+.invest-info-header h2 {
+    margin: 0;
+    font-size: 17px;
+    color: #012169;
+}
+.invest-info-header button {
+    border: none;
+    background: transparent;
+    color: #0065B3;
+    font-weight: 600;
+    cursor: pointer;
+}
+.invest-info-body {
+    padding: 16px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #333;
+}
+.invest-info-body p {
+    margin: 0 0 12px;
+}
 
 .holdings-list {
     background-color: white;
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 8px;
 }
 .holding-item {
-    padding: 15px 20px;
+    padding: 15px 16px;
     border-bottom: 1px solid #eee;
     display: flex;
     justify-content: space-between;
     align-items: center;
 }
 .holding-name {
-    font-weight: bold;
-    font-size: 16px;
-    color: #333;
-}
-.holding-symbol {
     font-size: 12px;
     color: #666;
+    font-weight: 400;
     margin-top: 2px;
+}
+.holding-symbol {
+    font-size: 15px;
+    font-weight: 700;
+    color: #012169;
+    margin-top: 0;
 }
 .holding-value {
     text-align: right;
@@ -1507,17 +2627,32 @@ h1 {
         align-items: flex-start;
         height: auto;
         min-height: 100vh;
+        min-height: 100dvh;
     }
     .mobile-container {
         max-width: 100%;
         height: auto;
         min-height: 100vh;
+        min-height: 100dvh;
         border-radius: 0;
         box-shadow: none;
-        overflow: visible; /* Let body handle scroll */
+        overflow: visible; /* Let body handle scroll on content pages */
+    }
+    /* Keep dashboard/wizard pages in a locked phone viewport so overlays fit Safari */
+    .mobile-container.dashboard-mode {
+        height: 100vh;
+        height: 100dvh;
+        min-height: 100vh;
+        min-height: 100dvh;
+        min-height: -webkit-fill-available;
+        overflow: hidden;
     }
     .main-content {
         overflow: visible;
+    }
+    .mobile-container.dashboard-mode .main-content {
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
     }
     /* Ensure fixed headers/footers work if used */
     .top-nav {
@@ -1530,53 +2665,26 @@ h1 {
         bottom: 0;
         width: 100%;
         z-index: 100;
+        padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    }
+    /* Dashboard pages already use a flex phone frame — keep nav in-flow so content isn't covered */
+    .mobile-container.dashboard-mode .bottom-nav {
+        position: relative;
+        bottom: auto;
+        left: auto;
+        right: auto;
+        flex-shrink: 0;
     }
     .main-content {
-        padding-bottom: 80px; /* Space for bottom nav */
+        padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
     }
-}
+    .mobile-container.dashboard-mode .main-content {
+        padding-bottom: 24px;
+    }
 
-/* Security Error Message */
-.security-error-msg {
-    color: #e31837; /* BofA Red */
-    font-size: 14px;
-    margin-top: -15px;
-    margin-bottom: 15px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: bold;
-}
-.security-error-msg i {
-    margin-right: 5px;
-}
-
-/* Error Shake Animation */
-@keyframes error-shake {
-    0%, 100% { transform: translateX(0); }
-    10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
-    20%, 40%, 60%, 80% { transform: translateX(5px); }
-}
-
-.error-shake {
-    animation: error-shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
-    border-color: #e31837 !important;
-}
-
-/* Password Toggle Icon */
-.password-toggle {
-    position: absolute;
-    right: 60px; /* Positioned left of FORGOT link */
-    top: 50%;
-    transform: translateY(-50%);
-    cursor: pointer;
-    color: #666;
-    font-size: 16px;
-    z-index: 10;
-}
-
-/* ===== Pay flow wizard (ported from myboaprofile) ===== */
-.modal-overlay-contained {
+    /* Full-viewport wizard / modal — stays above Safari's bottom chrome */
+    .pay-flow-overlay,
+    .modal-overlay-contained {
         position: fixed;
         top: 0;
         right: 0;
@@ -1881,6 +2989,28 @@ h1 {
     margin-top: 8px;
 }
 
+.pay-flow-success {
+    background: #fff;
+    border-radius: 10px;
+    padding: 32px 20px;
+    text-align: center;
+}
+
+.pay-flow-success i {
+    color: #0065B3;
+    font-size: 48px;
+    margin-bottom: 14px;
+    display: block;
+}
+
+.pay-flow-success p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+    color: #222;
+    font-weight: 600;
+}
+
 .pay-flow-warning {
     background-color: #fff8e6;
     border: 1px solid #f0d58b;
@@ -1937,35 +3067,6 @@ h1 {
     text-transform: uppercase;
     letter-spacing: 0.4px;
     margin: 8px 0 10px;
-}
-    /* Full-viewport wizard / modal — stays above Safari's bottom chrome */
-    .pay-flow-overlay,
-    .modal-overlay-contained {
-        position: fixed;
-        top: 0;
-        right: 0;
-        bottom: 0;
-        left: 0;
-        width: 100%;
-        max-width: 100%;
-        height: 100%;
-        /* svh = toolbar expanded; keeps NEXT above browser UI */
-        height: 100svh;
-        max-height: 100svh;
-        margin: 0;
-    }
-
-    .pay-flow-footer {
-        padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-    }
-
-    html.pay-flow-open,
-    body.pay-flow-open {
-        overflow: hidden;
-        height: 100%;
-        height: 100svh;
-        overscroll-behavior: none;
-    }
 }
 
 /* Live check camera scanner */
@@ -2103,4 +3204,344 @@ h1 {
     font-weight: 600;
     cursor: pointer;
     text-decoration: underline;
+}
+
+/* ========================================= */
+/* Sign-in page (desktop + mobile login UI) */
+/* ========================================= */
+.sign-body {
+    margin: 0;
+    background: #f4f4f4;
+    font-family: 'Zen Maru Gothic', 'Arial', sans-serif;
+    font-weight: 500;
+    display: block;
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+
+.sign-page {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    max-width: 520px;
+    margin: 0 auto;
+    background: #f4f4f4;
+    position: relative;
+}
+
+.sign-wrap {
+    flex: 1;
+    padding: 20px 14px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.sign-logo-row {
+    display: flex;
+    justify-content: center;
+    margin: 8px 0 18px;
+}
+
+.sign-logo {
+    width: min(270px, 78%);
+    height: auto;
+    display: block;
+}
+
+.sign-card {
+    background: #fff;
+    border-radius: 7px;
+    box-shadow: 0 0 18px 0.1px lightgrey;
+    padding: 8px 10px 14px;
+    margin-bottom: 8px;
+}
+
+.sign-input {
+    width: 100%;
+    box-sizing: border-box;
+    border: none;
+    border-bottom: 1px solid lightgrey;
+    margin-bottom: 25px;
+    padding: 8px 0;
+    font-size: 16px;
+    font-weight: 600;
+    font-family: inherit;
+    outline: none;
+    border-radius: 0 !important;
+    background: transparent;
+    color: #222;
+}
+
+.sign-input:first-of-type {
+    margin-top: 15px;
+}
+
+.sign-pass-row {
+    position: relative;
+}
+
+.sign-pass-row .sign-input {
+    padding-right: 40px;
+}
+
+.sign-eye-btn {
+    position: absolute;
+    right: 0;
+    top: 6px;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    padding: 0;
+}
+
+.sign-eye {
+    width: 20px;
+    height: 20px;
+    display: block;
+}
+
+.sign-save-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 20px;
+    margin-top: 2px;
+    position: relative;
+    bottom: 20px;
+}
+
+.sign-radio {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.sign-radio-label {
+    position: relative;
+    left: 0;
+    color: #1F53A9;
+    font-weight: 500;
+    font-size: 12px;
+    cursor: pointer;
+    margin: 0;
+    padding-left: 28px;
+}
+
+.sign-radio-label::before {
+    content: '';
+    background: #f4f4f4;
+    border-radius: 100%;
+    border: 1px solid #bfbfbf;
+    display: inline-block;
+    width: 1.35em;
+    height: 1.35em;
+    position: absolute;
+    left: 0;
+    top: -0.15em;
+    cursor: pointer;
+    transition: all 250ms ease;
+    box-sizing: border-box;
+}
+
+.sign-radio:checked + .sign-radio-label::before {
+    background-color: #3197EE;
+    box-shadow: inset 0 0 0 4px #f4f4f4;
+    border-color: #3197EE;
+}
+
+.sign-actions {
+    text-align: center;
+}
+
+.sign-login-btn {
+    border-radius: 15px;
+    border: 0;
+    padding: 6px 22px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #fff;
+    background-color: #838FB1;
+    cursor: not-allowed;
+    min-width: 110px;
+    min-height: 36px;
+    font-family: inherit;
+    margin-bottom: 10px;
+}
+
+.sign-login-btn.is-ready:not(:disabled) {
+    background-color: #1F53A9;
+    cursor: pointer;
+}
+
+.sign-login-btn .spinner {
+    margin: 0 auto;
+}
+
+.sign-forgot {
+    display: inline-block;
+    border: 0;
+    background: transparent;
+    color: #1F53A9;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.sign-enroll {
+    font-size: 12px;
+    font-weight: 700;
+    color: #1F53A9;
+    text-align: center;
+    margin: 12px 0 8px;
+}
+
+.sign-tm {
+    font-size: 7px;
+    position: relative;
+    bottom: 3px;
+}
+
+.sign-tiles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+}
+
+.sign-tile {
+    box-shadow: 0 0 3px 0.1px lightgrey;
+    border-radius: 2px;
+    background: #fff;
+    color: #333;
+    font-size: 15px;
+    line-height: 1.2;
+}
+
+.sign-tile img {
+    display: block;
+    object-fit: contain;
+}
+
+.sign-tile-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 22px 5px;
+    text-align: left;
+}
+
+.sign-tile-row img {
+    width: 60px;
+    margin: auto 0;
+    flex-shrink: 0;
+}
+
+.sign-tile-row span {
+    margin: auto 0;
+}
+
+.sign-tile-col {
+    display: grid;
+    padding: 10px 5px;
+    text-align: center;
+    align-content: center;
+    gap: 4px;
+    min-height: 110px;
+}
+
+.sign-tile-col img {
+    width: 60px;
+    margin: 0 auto;
+}
+
+.sign-tile-rewards img {
+    margin: 5px auto;
+    border-radius: 2px;
+}
+
+.sign-links {
+    font-size: 10px;
+    font-weight: 700;
+    color: #1F53A9;
+    text-align: center;
+    margin: 12px 0 8px;
+}
+
+.sign-footer {
+    background: #F2EFEB;
+    padding: 20px;
+    margin-top: auto;
+}
+
+.sign-footer-links {
+    font-size: 11px;
+    color: #1F53A9;
+    margin-bottom: 8px;
+}
+
+.sign-pill-img {
+    position: relative;
+    top: 2px;
+    margin-left: 2px;
+    vertical-align: middle;
+}
+
+.sign-home-img {
+    position: relative;
+    top: 1px;
+    margin-left: 2px;
+    vertical-align: middle;
+}
+
+.sign-footer-legal {
+    font-size: 11px;
+    color: dimgrey;
+    line-height: 12px;
+}
+
+.sign-equal {
+    color: #1F53A9;
+}
+
+@media only screen and (min-width: 600px) {
+    .sign-page {
+        max-width: 640px;
+        box-shadow: 0 0 24px rgba(0, 0, 0, 0.06);
+    }
+
+    .sign-wrap {
+        padding: 28px 24px 32px;
+    }
+
+    .sign-card {
+        padding: 18px 20px 22px;
+    }
+
+    .sign-input {
+        font-size: 16px;
+    }
+
+    .sign-tile {
+        font-size: 14px;
+    }
+
+    .sign-tile-col {
+        min-height: 120px;
+    }
+}
+
+@media only screen and (min-width: 992px) {
+    .sign-body {
+        display: flex;
+        justify-content: center;
+        align-items: stretch;
+        background: #e9e9e9;
+    }
+
+    .sign-page {
+        max-width: 480px;
+        min-height: 100vh;
+    }
 }

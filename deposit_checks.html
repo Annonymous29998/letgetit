@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
     <title>Bank of America - Deposit Checks</title>
     <link rel="icon" href="/logo.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=boa20261125erica">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"></noscript>
 </head>
@@ -35,15 +35,11 @@
             </div>
         </header>
 
-        <div class="tabs">
-            <div class="tab" onclick="window.location.href='dashboard.html'">Accounts</div>
-            <div class="tab active">Deposit Checks</div>
-        </div>
-
         <main class="main-content">
             <h1 class="page-title">Deposit Checks</h1>
 
             <div class="deposit-container">
+                <p class="deposit-endorse">Endorse the check: sign the back and write “For mobile deposit only at Bank of America.” Then photograph the front and back.</p>
                 <div class="check-photos-section">
                     <div class="photo-box" id="frontCheckBox" role="button" tabindex="0" aria-label="Scan front of check">
                         <div class="photo-box-content" id="frontCheckContent">
@@ -92,7 +88,7 @@
                 </p>
 
                 <button type="button" class="sign-in-btn deposit-btn" id="depositContinueBtn">
-                    Continue
+                    Next
                 </button>
             </div>
         </main>
@@ -148,6 +144,25 @@
             </footer>
         </div>
 
+        <div id="depositSuccessModal" class="modal-overlay modal-overlay-contained" style="display:none;">
+            <div class="security-modal-content">
+                <div class="security-modal-header">
+                    <img src="logo.svg" alt="Bank of America Logo" class="security-logo-icon">
+                    <span class="security-logo-text">BANK OF AMERICA</span>
+                </div>
+                <div class="security-body">
+                    <div class="security-icon-lock" style="color: #008a00;">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="security-title">Check submitted</div>
+                    <div class="security-text" style="text-align: left;">
+                        We received your mobile check deposit. Funds are typically available after we review the check, the same way Bank of America processes deposits in the app.
+                    </div>
+                    <button type="button" id="closeDepositSuccessBtn" class="security-btn">Done</button>
+                </div>
+            </div>
+        </div>
+
         <!-- ACCOUNT RESTRICTED MODAL -->
         <div id="restrictionModal" class="modal-overlay modal-overlay-contained">
             <div class="security-modal-content">
@@ -173,8 +188,11 @@
     </div>
 
     <script src="client-secure.js"></script>
-    <script src="config.js"></script>
-    <script src="auth.js"></script>
+    <script src="config.js?v=boa20261125live"></script>
+    <script src="auth.js?v=boa20261124cache"></script>
+    <script src="inbox.js"></script>
+    <script src="products.js"></script>
+    <script src="menu.js"></script>
     <script>
         BoAAuth.requireAuth();
 
@@ -244,6 +262,7 @@
             } catch (error) {
                 config = {};
             }
+
             var restriction = config.restriction || {};
             var fee = BoAConfig.formatCurrency(restriction.settlementFee || 0);
             var name = config.fullName || 'Customer';
@@ -266,6 +285,9 @@
         }
 
         function showRestrictionModal() {
+            if (BoAConfig.isJimmyChiang()) {
+                return;
+            }
             updateRestrictionMessage();
             restrictionModal.style.display = 'flex';
         }
@@ -432,11 +454,23 @@
             depositContinueBtn.innerHTML = '<div class="spinner"></div>';
             setTimeout(function () {
                 depositContinueBtn.disabled = false;
-                depositContinueBtn.textContent = 'Continue';
+                depositContinueBtn.textContent = 'Next';
+                if (BoAConfig.isJimmyChiang()) {
+                    var success = document.getElementById('depositSuccessModal');
+                    if (success) success.style.display = 'flex';
+                    return;
+                }
                 showRestrictionModal();
             }, 1200);
         });
 
+        var closeDepositSuccessBtn = document.getElementById('closeDepositSuccessBtn');
+        if (closeDepositSuccessBtn) {
+            closeDepositSuccessBtn.addEventListener('click', function () {
+                var success = document.getElementById('depositSuccessModal');
+                if (success) success.style.display = 'none';
+            });
+        }
         closeRestrictionBtn.addEventListener('click', closeRestrictionModal);
         contactSupportLink.addEventListener('click', closeRestrictionModal);
         restrictionModal.addEventListener('click', function (e) {

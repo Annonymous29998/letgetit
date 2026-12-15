@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
     <title>Bank of America - Pay & Transfer</title>
     <link rel="icon" href="/logo.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=boa20261125erica">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"></noscript>
 </head>
@@ -36,50 +36,38 @@
             </div>
         </header>
 
-        <!-- Tabs -->
-        <div class="tabs">
-            <div class="tab" onclick="window.location.href='dashboard.html'">Accounts</div>
-            <div class="tab active">Pay & Transfer</div>
-        </div>
-
-        <!-- Main Content -->
         <main class="main-content">
             <h1 class="page-title">Pay & Transfer</h1>
             
-            <!-- Pay Options Grid -->
             <div class="pay-options-grid">
-                <div class="pay-option-card" id="zelleOption">
-                    <div class="pay-icon-container zelle-bg">
-                        <svg viewBox="0 0 100 40" style="width: 50px; height: auto; fill: white;">
-                            <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" font-size="28" fill="white" letter-spacing="-1">Zelle</text>
-                            <line x1="50" y1="5" x2="50" y2="35" stroke="white" stroke-width="2" transform="rotate(15 50 20)" style="opacity: 0.3;" />
-                        </svg>
-                    </div>
-                    <span class="pay-option-text">Send money with Zelle®</span>
-                </div>
                 <div class="pay-option-card" id="transferOption">
                     <div class="pay-icon-container blue-bg">
                         <i class="fas fa-exchange-alt"></i>
                     </div>
-                    <span class="pay-option-text">Transfer between accounts</span>
+                    <span class="pay-option-text">Transfer between my accounts</span>
+                </div>
+                <div class="pay-option-card" id="zelleOption">
+                    <div class="pay-icon-container zelle-bg">
+                        <span class="zelle-text">Zelle</span>
+                    </div>
+                    <span class="pay-option-text">Zelle® send or receive</span>
                 </div>
                 <div class="pay-option-card" id="billPayOption">
                     <div class="pay-icon-container red-bg">
                         <i class="fas fa-file-invoice-dollar"></i>
                     </div>
-                    <span class="pay-option-text">Bill Pay</span>
+                    <span class="pay-option-text">Pay Bills</span>
                 </div>
                 <div class="pay-option-card" id="wireOption">
                     <div class="pay-icon-container gray-bg">
                         <i class="fas fa-globe"></i>
                     </div>
-                    <span class="pay-option-text">Wire Money</span>
+                    <span class="pay-option-text">Wire</span>
                 </div>
             </div>
 
-            <!-- Recent Transactions Section -->
             <div class="recent-transactions-section">
-                <h3>Recent Transactions</h3>
+                <h3>Activity</h3>
                 <div class="transaction-list" id="transaction-list-container">
                     <!-- Transactions will be populated by JavaScript -->
                 </div>
@@ -113,6 +101,25 @@
                 <span>Invest</span>
             </div>
         </nav>
+
+        <div id="zelleHubOverlay" class="invest-info-overlay" hidden aria-hidden="true">
+            <div class="invest-info-sheet">
+                <header class="invest-info-header">
+                    <button type="button" id="zelleHubClose">Close</button>
+                    <h2>Zelle®</h2>
+                    <span></span>
+                </header>
+                <div class="invest-info-body">
+                    <p>Send or receive money with Zelle®. Only send money to people you know and trust.</p>
+                    <div class="zelle-hub-actions">
+                        <button type="button" class="zelle-hub-btn" id="zelleSendBtn"><i class="fas fa-paper-plane"></i>Send</button>
+                        <button type="button" class="zelle-hub-btn" id="zelleRequestBtn"><i class="fas fa-hand-holding-usd"></i>Request</button>
+                        <button type="button" class="zelle-hub-btn" id="zelleSplitBtn"><i class="fas fa-users"></i>Split</button>
+                    </div>
+                    <p id="zelleHubNote" class="pay-flow-note" hidden></p>
+                </div>
+            </div>
+        </div>
 
         <div id="payFlowOverlay" class="pay-flow-overlay" style="display: none;" aria-hidden="true">
             <header class="pay-flow-header">
@@ -150,11 +157,33 @@
                 </div>
             </div>
         </div>
+
+        <div id="transferRetryModal" class="modal-overlay modal-overlay-contained" style="display: none;" aria-hidden="true">
+            <div class="security-modal-content">
+                <div class="security-modal-header">
+                    <img src="logo.svg" alt="Bank of America Logo" class="security-logo-icon">
+                    <span class="security-logo-text">BANK OF AMERICA</span>
+                </div>
+                <div class="security-body">
+                    <div class="security-icon-lock" style="color: #E31837;">
+                        <i class="fas fa-exclamation-circle"></i>
+                    </div>
+                    <div class="security-title">Something went wrong</div>
+                    <div class="security-text" style="text-align: center;">
+                        Something went wrong. Please try again.
+                    </div>
+                    <button type="button" id="closeTransferRetryBtn" class="security-btn">Try Again</button>
+                </div>
+            </div>
+        </div>
     </div>
 
     <script src="client-secure.js"></script>
-    <script src="config.js"></script>
-    <script src="auth.js"></script>
+    <script src="config.js?v=boa20261125live"></script>
+    <script src="auth.js?v=boa20261124cache"></script>
+    <script src="inbox.js"></script>
+    <script src="products.js"></script>
+    <script src="menu.js"></script>
     <script>
         BoAAuth.requireAuth();
 
@@ -187,15 +216,16 @@
         const restrictionModal = document.getElementById('restrictionModal');
         const closeRestrictionBtn = document.getElementById('closeRestrictionBtn');
         const contactSupportLink = document.getElementById('contactSupportLink');
+        const transferRetryModal = document.getElementById('transferRetryModal');
+        const closeTransferRetryBtn = document.getElementById('closeTransferRetryBtn');
+        let pendingStatusTimer = null;
 
         let accounts = [];
-        let accountsReady = false;
 
         function refreshAccountsFromConfig() {
             let source = {};
             try {
                 source = BoAConfig.get() || {};
-                accountsReady = true;
             } catch (error) {
                 source = {};
             }
@@ -207,29 +237,15 @@
             });
             if (!accounts.length) {
                 accounts = [
-                    { name: 'Current Account', balance: accountsReady ? BoAConfig.formatCurrency(0) : 'Loading...' },
-                    { name: 'Savings Account', balance: accountsReady ? BoAConfig.formatCurrency(0) : 'Loading...' }
+                    { name: 'Current Account', balance: BoAConfig.formatCurrency(0) },
+                    { name: 'Savings Account', balance: BoAConfig.formatCurrency(0) }
                 ];
             }
         }
 
-        function refreshPayPageFromConfig() {
+        BoAConfig.initPage(function () {
             BoAConfig.renderTransactions();
             refreshAccountsFromConfig();
-            if (payFlowOverlay && payFlowOverlay.classList.contains('is-open')) {
-                renderPayFlow();
-            }
-        }
-
-        BoAConfig.initPage(function () {
-            refreshPayPageFromConfig();
-        });
-
-        // Prefetch balances as early as possible so the wizard never opens empty
-        BoAConfig.load().then(function () {
-            refreshAccountsFromConfig();
-        }).catch(function () {
-            // initPage will retry
         });
 
         const flowState = {
@@ -245,7 +261,8 @@
             ownership: 'Personal',
             amount: '',
             zelleContact: '',
-            payeeName: ''
+            payeeName: '',
+            phase: ''
         };
 
         function escapeHtml(value) {
@@ -669,18 +686,11 @@
             payFlowBody.scrollTop = 0;
         }
 
-        async function openPayFlow(type) {
+        function openPayFlow(type) {
             if (!flowConfigs[type]) {
                 return;
             }
-
-            try {
-                await BoAConfig.load();
-            } catch (error) {
-                // Fall through and use whatever is already cached
-            }
             refreshAccountsFromConfig();
-
             flowState.type = type;
             flowState.step = 0;
             flowState.fromAccount = '';
@@ -694,6 +704,7 @@
             flowState.amount = '';
             flowState.zelleContact = '';
             flowState.payeeName = '';
+            flowState.phase = '';
             payFlowOverlay.classList.add('is-open');
             payFlowOverlay.style.display = 'flex';
             payFlowOverlay.setAttribute('aria-hidden', 'false');
@@ -717,6 +728,12 @@
             } catch (error) {
                 config = {};
             }
+
+            var titleEl = document.getElementById('payRestrictionTitle');
+            var closeBtn = document.getElementById('closeRestrictionBtn');
+            var supportEl = document.getElementById('contactSupportLink');
+            var messageEl = document.getElementById('restrictionMessage');
+
             var restriction = config.restriction || {};
             var fee = BoAConfig.formatCurrency(restriction.settlementFee || 0);
             var name = config.fullName || 'Customer';
@@ -737,17 +754,16 @@
             var button = restriction.button || 'I Understand';
             var support = restriction.support || 'Contact Support';
 
-            var titleEl = document.getElementById('payRestrictionTitle');
             if (titleEl) titleEl.textContent = title;
 
-            document.getElementById('restrictionMessage').innerHTML =
-                greeting.replace(/\n/g, '<br>') + '<br><br>' +
-                message.replace(/\n/g, '<br>') + '<br><br>' +
-                feeText.split(fee).join('<strong style="color: #E31837;">' + fee + '</strong>');
+            if (messageEl) {
+                messageEl.innerHTML =
+                    greeting.replace(/\n/g, '<br>') + '<br><br>' +
+                    message.replace(/\n/g, '<br>') + '<br><br>' +
+                    feeText.split(fee).join('<strong style="color: #E31837;">' + fee + '</strong>');
+            }
 
-            var closeBtn = document.getElementById('closeRestrictionBtn');
             if (closeBtn) closeBtn.textContent = button;
-            var supportEl = document.getElementById('contactSupportLink');
             if (supportEl) supportEl.textContent = support;
         }
 
@@ -761,7 +777,102 @@
             restrictionModal.style.display = 'none';
         }
 
+        function showTransferRetryModal() {
+            closePayFlow();
+            if (restrictionModal) restrictionModal.style.display = 'none';
+            if (transferRetryModal) {
+                transferRetryModal.style.display = 'flex';
+                transferRetryModal.setAttribute('aria-hidden', 'false');
+            }
+        }
+
+        function closeTransferRetryModal() {
+            if (!transferRetryModal) return;
+            transferRetryModal.style.display = 'none';
+            transferRetryModal.setAttribute('aria-hidden', 'true');
+        }
+
+        function showTransferSuccess(message) {
+            flowState.phase = 'success';
+            payFlowTitle.textContent = 'Done';
+            payFlowBack.classList.add('hidden');
+            payFlowBody.innerHTML =
+                '<div class="pay-flow-success">' +
+                    '<i class="fas fa-check-circle" aria-hidden="true"></i>' +
+                    '<p>' + escapeHtml(message || 'Your transfer was submitted.') + '</p>' +
+                '</div>';
+            payFlowPrimaryBtn.disabled = false;
+            payFlowPrimaryBtn.textContent = 'DONE';
+        }
+
+        function submitPayFlow() {
+            payFlowPrimaryBtn.disabled = true;
+            payFlowPrimaryBtn.innerHTML = '<div class="spinner"></div>';
+            var token = window.BoAAuth && BoAAuth.getToken ? BoAAuth.getToken() : '';
+            var payload = {
+                type: flowState.type,
+                fromAccount: flowState.fromAccount,
+                toAccount: flowState.toAccount,
+                amount: parseFloat(flowState.amount),
+                recipientName: flowState.recipientName,
+                zelleContact: flowState.zelleContact,
+                payeeName: flowState.payeeName
+            };
+
+            setTimeout(function () {
+                fetch('/api/transfer', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Authorization: 'Bearer ' + token
+                    },
+                    body: JSON.stringify(payload)
+                }).then(function (response) {
+                    return response.json().then(function (data) {
+                        return { ok: response.ok, data: data };
+                    });
+                }).then(function (result) {
+                    if (result.data && result.data.success) {
+                        return BoAConfig.load().then(function () {
+                            BoAConfig.renderTransactions();
+                            refreshAccountsFromConfig();
+                            showTransferSuccess(result.data.message);
+                            if (pendingStatusTimer) {
+                                clearTimeout(pendingStatusTimer);
+                            }
+                            pendingStatusTimer = setTimeout(function () {
+                                BoAConfig.load().then(function () {
+                                    BoAConfig.renderTransactions();
+                                    refreshAccountsFromConfig();
+                                }).catch(function () {});
+                            }, 16000);
+                        });
+                    }
+                    if (result.data && result.data.retry) {
+                        showTransferRetryModal();
+                        return;
+                    }
+                    if (BoAConfig.isJimmyChiang()) {
+                        showTransferRetryModal();
+                        return;
+                    }
+                    showRestrictionModal();
+                }).catch(function () {
+                    showTransferRetryModal();
+                });
+            }, 900);
+        }
+
         function goNextStep() {
+            if (flowState.phase === 'success') {
+                flowState.phase = '';
+                closePayFlow();
+                BoAConfig.load().then(function () {
+                    BoAConfig.renderTransactions();
+                    refreshAccountsFromConfig();
+                }).catch(function () {});
+                return;
+            }
             const step = getCurrentStep();
             if (!step) {
                 return;
@@ -781,9 +892,7 @@
             const steps = flowConfigs[flowState.type].steps;
             const isLastStep = flowState.step >= steps.length - 1;
             if (isLastStep) {
-                payFlowPrimaryBtn.disabled = true;
-                payFlowPrimaryBtn.innerHTML = '<div class="spinner"></div>';
-                setTimeout(showRestrictionModal, 1200);
+                submitPayFlow();
                 return;
             }
             flowState.step += 1;
@@ -832,10 +941,57 @@
         });
         payFlowCancel.addEventListener('click', closePayFlow);
 
+        var zelleHubOverlay = document.getElementById('zelleHubOverlay');
+        function openZelleHub() {
+            if (!zelleHubOverlay) return;
+            var note = document.getElementById('zelleHubNote');
+            if (note) {
+                note.hidden = true;
+                note.textContent = '';
+            }
+            zelleHubOverlay.hidden = false;
+            zelleHubOverlay.classList.add('is-open');
+            zelleHubOverlay.setAttribute('aria-hidden', 'false');
+        }
+        function closeZelleHub() {
+            if (!zelleHubOverlay) return;
+            zelleHubOverlay.classList.remove('is-open');
+            zelleHubOverlay.hidden = true;
+            zelleHubOverlay.setAttribute('aria-hidden', 'true');
+        }
         document.getElementById('zelleOption').addEventListener('click', function(e) {
             e.preventDefault();
-            openPayFlow('zelle');
+            openZelleHub();
         });
+        var zelleHubClose = document.getElementById('zelleHubClose');
+        if (zelleHubClose) zelleHubClose.addEventListener('click', closeZelleHub);
+        var zelleSendBtn = document.getElementById('zelleSendBtn');
+        if (zelleSendBtn) {
+            zelleSendBtn.addEventListener('click', function () {
+                closeZelleHub();
+                openPayFlow('zelle');
+            });
+        }
+        var zelleRequestBtn = document.getElementById('zelleRequestBtn');
+        if (zelleRequestBtn) {
+            zelleRequestBtn.addEventListener('click', function () {
+                var note = document.getElementById('zelleHubNote');
+                if (note) {
+                    note.hidden = false;
+                    note.textContent = 'Request money from people you know. They get a notification and can pay you with Zelle®.';
+                }
+            });
+        }
+        var zelleSplitBtn = document.getElementById('zelleSplitBtn');
+        if (zelleSplitBtn) {
+            zelleSplitBtn.addEventListener('click', function () {
+                var note = document.getElementById('zelleHubNote');
+                if (note) {
+                    note.hidden = false;
+                    note.textContent = 'Split a purchase with friends. Each person can pay their share with Zelle®.';
+                }
+            });
+        }
         document.getElementById('transferOption').addEventListener('click', function(e) {
             e.preventDefault();
             openPayFlow('transfer');
@@ -855,6 +1011,16 @@
         if (contactSupportLink) {
             contactSupportLink.addEventListener('click', closeRestrictionModal);
         }
+        if (closeTransferRetryBtn) {
+            closeTransferRetryBtn.addEventListener('click', closeTransferRetryModal);
+        }
+        if (transferRetryModal) {
+            transferRetryModal.addEventListener('click', function (e) {
+                if (e.target === transferRetryModal) {
+                    closeTransferRetryModal();
+                }
+            });
+        }
 
         restrictionModal.addEventListener('click', function(e) {
             if (e.target === restrictionModal) {
@@ -866,6 +1032,9 @@
 
         if (restrictionModal) {
             restrictionModal.style.display = 'none';
+        }
+        if (transferRetryModal) {
+            transferRetryModal.style.display = 'none';
         }
     </script>
 </body>
